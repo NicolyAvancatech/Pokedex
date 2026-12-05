@@ -1532,3 +1532,845 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: #ffffff;
 }
 
+
+/* =========================================
+   ESTÉTICA POKÉDEX RETRÔ
+   Inspirada na imagem de referência
+========================================= */
+
+/* FUNDO GERAL */
+.app {
+  background:
+    radial-gradient(circle at 10% 10%, #fce9e7 0, transparent 30%),
+    radial-gradient(circle at 90% 90%, #f8e3e2 0, transparent 30%),
+    #fff8f6;
+}
+
+/* MENU PRINCIPAL */
+.menu-pokedex {
+  gap: 30px;
+  align-items: stretch;
+}
+
+/* CORPO DO APARELHO */
+.menu-lateral {
+  background: linear-gradient(145deg, #e9828b, #d96372);
+  border: 1px solid #d45e6c;
+  border-radius: 38px 38px 52px 38px;
+  padding: 25px;
+  box-shadow:
+    0 15px 30px rgba(174, 83, 96, 0.18),
+    inset 0 2px 5px rgba(255,255,255,0.3);
+}
+
+/* TELA INTERNA */
+.menu-tela {
+  background: #f5f7f2;
+  border: 9px solid #b95765;
+  border-radius: 19px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    0 3px 8px rgba(100, 40, 50, 0.08);
+}
+
+/* CONTROLES DO APARELHO */
+.controle-redondo {
+  background: #f8e6e5;
+  border: 5px solid #b95765;
+  box-shadow:
+    inset 0 0 0 3px rgba(255,255,255,0.6),
+    0 2px 5px rgba(100, 40, 50, 0.12);
+}
+
+.controle-linhas i {
+  background: #b95765;
+  border-radius: 20px;
+}
+
+/* ÁREA DAS OPÇÕES */
+.menu-opcoes {
+  padding: 25px;
+  background: #f5f7f2;
+  border: 8px solid #b95765;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 0 2px white,
+    0 8px 18px rgba(100, 40, 50, 0.08);
+}
+
+/* TÍTULO DO MENU */
+.menu-opcoes h2 {
+  color: #6f6260;
+  font-family: "Baloo 2", cursive;
+  font-size: 35px;
+}
+
+/* DESCRIÇÃO */
+.menu-descricao {
+  color: #938784;
+}
+
+/* BOTÕES DO MENU */
+.opcao-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 76px;
+  padding: 17px 22px;
+  margin-bottom: 15px;
+
+  background: #e87583;
+  border: 2px solid #a94d5b;
+  border-radius: 15px;
+
+  text-align: center;
+  overflow: hidden;
+
+  box-shadow:
+    0 4px 0 #a94d5b,
+    0 6px 12px rgba(90, 40, 45, 0.10),
+    inset 0 2px 3px rgba(255,255,255,0.3);
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* CONTORNO INTERNO */
+.opcao-menu::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* REMOVE ÍCONES E SETAS */
+.opcao-icone,
+.opcao-seta {
+  display: none;
+}
+
+/* CENTRALIZA OS TEXTOS */
+.opcao-texto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+  gap: 3px;
+}
+
+/* TÍTULOS */
+.opcao-texto strong {
+  font-family: "Baloo 2", cursive;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #3f3f3f !important;
+}
+
+/* SUBTÍTULOS */
+.opcao-texto small {
+  font-family: "Comfortaa", cursive;
+  font-size: 10px;
+  font-weight: 600;
+  color: #3f3f3f !important;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+.opcao-menu:hover {
+  background: #e87583;
+  border-color: #873b49;
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 7px 0 #873b49,
+    0 10px 16px rgba(90, 40, 45, 0.14),
+    inset 0 2px 4px rgba(255,255,255,0.35);
+}
+
+/* EFEITO AO CLICAR */
+.opcao-menu:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #873b49;
+}
+
+/* BOTÃO VOLTAR AO INÍCIO */
+.botao-voltar {
+  background: #f5f7f2;
+  color: #3f3f3f;
+  border: 2px solid #b95765;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #b95765;
+  transition: 0.2s ease;
+}
+
+.botao-voltar:hover {
+  background: #f5f7f2;
+  color: #3f3f3f;
+  border-color: #873b49;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 #873b49;
+}
+
+/* TÍTULOS DA TELA DO APARELHO */
+.menu-tela h1 {
+  color: #6f6260;
+}
+
+/* DETALHES DO MENU */
+.menu-sobretitulo {
+  color: #b95765;
+}
+
+.menu-rodape {
+  color: #938784;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 800px) {
+  .menu-opcoes {
+    padding: 20px;
+  }
+
+  .opcao-menu {
+    min-height: 70px;
+  }
+}
+
+
+/* ==========================================
+   POKÉDEX RETRÔ — IDENTIDADE VISUAL COMPLETA
+========================================== */
+
+:root {
+  --corpo-pokedex: #e87583;
+  --corpo-escuro: #b95765;
+  --corpo-borda: #a94d5b;
+  --tela-pokedex: #f5f7f2;
+  --texto-pokedex: #6f6260;
+  --texto-secundario: #938784;
+  --detalhe-pokedex: #f8e6e5;
+}
+
+/* FUNDO GERAL */
+.app {
+  background:
+    radial-gradient(circle at 10% 10%, #fce9e7 0, transparent 30%),
+    radial-gradient(circle at 90% 90%, #f8e3e2 0, transparent 30%),
+    #fff8f6;
+}
+
+/* CABEÇALHO */
+.topo {
+  background: #e87583;
+  border-bottom: 5px solid #b95765;
+  box-shadow: 0 4px 12px rgba(100, 40, 50, 0.12);
+}
+
+.logo {
+  color: #fffdfc;
+}
+
+.logo-destaque {
+  color: #f8e6e5;
+}
+
+.mini-pokebola {
+  border-color: white;
+  box-shadow: 0 2px 8px rgba(100, 40, 50, 0.2);
+}
+
+/* TELA INICIAL */
+.tela-inicial {
+  background: #d85e69;
+  min-height: calc(100vh - 130px);
+  position: relative;
+}
+
+.inicio-conteudo {
+  background: #f5f7f2;
+  border: 9px solid #b95765;
+  border-radius: 22px;
+  padding: 45px 35px;
+  max-width: 650px;
+  width: 100%;
+  box-shadow:
+    inset 0 0 0 2px white,
+    0 15px 30px rgba(100, 40, 50, 0.15);
+}
+
+.inicio-conteudo h1 {
+  color: #6f6260;
+}
+
+.inicio-conteudo h1 span {
+  color: #d85e69;
+}
+
+.inicio-conteudo p {
+  color: #938784;
+}
+
+.inicio-etiqueta {
+  color: #b95765;
+}
+
+.inicio-rodape {
+  color: #ffe5e5;
+}
+
+.inicio-decoracao {
+  border-color: rgba(255,255,255,0.2);
+}
+
+/* POKÉBOLA DA TELA INICIAL */
+.pokebola-grande {
+  box-shadow:
+    0 8px 22px rgba(100, 40, 50, 0.13),
+    0 0 0 5px rgba(255,255,255,0.5);
+}
+
+/* BOTÃO ENTRAR */
+.botao-aventura {
+  background: #171313;
+  color: white;
+  border: 2px solid #171313;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #493536;
+}
+
+.botao-aventura:hover {
+  background: #302626;
+  border-color: #302626;
+  color: white;
+  transform: translateY(-3px);
+}
+
+/* ==========================================
+   MENU
+========================================== */
+
+.menu-pokedex {
+  gap: 30px;
+  align-items: stretch;
+}
+
+/* CORPO DO APARELHO */
+.menu-lateral {
+  background: linear-gradient(145deg, #ed858d, #d96372);
+  border: 1px solid #d45e6c;
+  border-radius: 38px 38px 52px 38px;
+  padding: 25px;
+  box-shadow:
+    0 15px 30px rgba(174, 83, 96, 0.18),
+    inset 0 2px 5px rgba(255,255,255,0.3);
+}
+
+/* TELA */
+.menu-tela {
+  background: var(--tela-pokedex);
+  border: 9px solid var(--corpo-escuro);
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.menu-tela h1,
+.menu-opcoes h2 {
+  color: var(--texto-pokedex);
+}
+
+.menu-tela p,
+.menu-descricao {
+  color: var(--texto-secundario);
+}
+
+/* CONTROLES */
+.controle-redondo {
+  background: var(--detalhe-pokedex);
+  border: 5px solid var(--corpo-escuro);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,0.6);
+}
+
+.controle-linhas i {
+  background: var(--corpo-escuro);
+  border-radius: 20px;
+}
+
+/* ÁREA DAS OPÇÕES */
+.menu-opcoes {
+  padding: 25px;
+  background: var(--tela-pokedex);
+  border: 8px solid var(--corpo-escuro);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.menu-sobretitulo {
+  color: var(--corpo-escuro);
+}
+
+/* BOTÕES */
+.opcao-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 76px;
+  padding: 17px 22px;
+  margin-bottom: 15px;
+  background: var(--corpo-pokedex);
+  border: 2px solid var(--corpo-borda);
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--corpo-borda);
+  transition: .2s ease;
+}
+
+.opcao-menu::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.opcao-icone,
+.opcao-seta {
+  display: none;
+}
+
+.opcao-texto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+
+.opcao-texto strong {
+  font-family: "Baloo 2", cursive;
+  color: #3f3f3f;
+  font-size: 20px;
+}
+
+.opcao-texto small {
+  font-family: "Comfortaa", cursive;
+  color: #3f3f3f;
+  font-size: 10px;
+}
+
+.opcao-menu:hover {
+  transform: translateY(-3px);
+  border-color: #873b49;
+  box-shadow: 0 7px 0 #873b49;
+}
+
+/* VOLTAR AO INÍCIO */
+.botao-voltar {
+  background: var(--tela-pokedex);
+  color: #3f3f3f;
+  border: 2px solid var(--corpo-escuro);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--corpo-escuro);
+}
+
+.botao-voltar:hover {
+  background: var(--tela-pokedex);
+  color: #3f3f3f;
+  transform: translateY(-3px);
+}
+
+/* ==========================================
+   PÁGINAS INTERNAS
+========================================== */
+
+.pagina-pokedex,
+.pagina-simples {
+  max-width: 1180px;
+}
+
+.pagina-cabecalho h1 {
+  color: var(--texto-pokedex);
+}
+
+.pagina-cabecalho h1 span {
+  color: var(--corpo-escuro);
+}
+
+.pagina-cabecalho p {
+  color: var(--texto-secundario);
+}
+
+/* BOTÕES DE VOLTAR */
+.voltar {
+  background: var(--corpo-pokedex);
+  color: #3f3f3f;
+  border: 2px solid var(--corpo-escuro);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--corpo-escuro);
+}
+
+.voltar:hover {
+  background: #e87583;
+  transform: translateY(-2px);
+}
+
+/* PESQUISA */
+.campo-busca {
+  background: var(--tela-pokedex);
+  border: 3px solid var(--corpo-escuro);
+  border-radius: 13px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.04);
+}
+
+.campo-busca input {
+  color: #3f3f3f;
+}
+
+.campo-busca button {
+  background: var(--corpo-pokedex);
+  color: #3f3f3f;
+  border: 1px solid var(--corpo-escuro);
+  border-radius: 9px;
+}
+
+.busca-area select {
+  background: var(--tela-pokedex);
+  color: #3f3f3f;
+  border: 2px solid var(--corpo-escuro);
+  border-radius: 12px;
+}
+
+/* ==========================================
+   APARELHO POKÉDEX DOS POKÉMONS
+========================================== */
+
+.pokedex-aparelho {
+  background: linear-gradient(145deg, #ed858d, #d96372);
+  border: 2px solid var(--corpo-borda);
+  border-radius: 30px 30px 45px 30px;
+  padding: 20px;
+  box-shadow:
+    0 15px 30px rgba(174, 83, 96, 0.17),
+    inset 0 2px 4px rgba(255,255,255,0.3);
+}
+
+/* CABEÇALHO DO APARELHO */
+.aparelho-cabecalho {
+  color: white;
+}
+
+/* TELA INTERNA */
+.aparelho-corpo {
+  background: var(--tela-pokedex);
+  border: 7px solid var(--corpo-escuro);
+  border-radius: 19px 19px 28px 19px;
+  box-shadow: inset 0 0 0 2px white;
+  padding: 18px;
+}
+
+/* IMAGEM DO POKÉMON */
+.pokemon-visual {
+  background: #f5f7f2;
+  border: 3px solid #d7c9c4;
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.pokemon-imagem-fundo {
+  background: #edf1eb;
+  border: 2px solid #e1e4dc;
+  border-radius: 13px;
+}
+
+/* INFORMAÇÕES */
+.pokemon-informacoes {
+  background: #f5f7f2;
+  border: 3px solid #d7c9c4;
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.pokemon-informacoes h2 {
+  color: var(--texto-pokedex);
+}
+
+.info-etiqueta {
+  background: #f5d9d9;
+  color: #9d4d59;
+  border-radius: 7px;
+}
+
+.medidas div {
+  background: #edf1eb;
+  border: 1px solid #e0e3da;
+  border-radius: 10px;
+}
+
+.medidas strong {
+  color: #3f3f3f;
+}
+
+.medidas small {
+  color: var(--texto-secundario);
+}
+
+/* BOTÕES DO POKÉMON */
+.info-botoes button,
+.navegacao-pokemon button {
+  border: 1px solid var(--corpo-escuro);
+  border-radius: 9px;
+  transition: .2s ease;
+}
+
+.botao-favorito {
+  background: #f4d9dc;
+  color: #8f4551;
+}
+
+.botao-shiny {
+  background: #f2e7d0;
+  color: #80683e;
+}
+
+.navegacao-pokemon button {
+  background: var(--corpo-pokedex);
+  color: #3f3f3f;
+  box-shadow: 0 3px 0 var(--corpo-escuro);
+}
+
+.navegacao-pokemon button:hover {
+  background: #e9828b;
+  transform: translateY(-2px);
+}
+
+.botao-detalhes {
+  color: var(--texto-pokedex);
+  border-bottom-color: #d7c9c4;
+}
+
+/* ESTATÍSTICAS */
+.stat-barra {
+  background: #e5e6df;
+}
+
+.stat-barra div {
+  background: linear-gradient(90deg, #ef9aa0, #bd5968);
+}
+
+/* ==========================================
+   LISTA DE POKÉMON
+========================================== */
+
+.lista-titulo h2 {
+  color: var(--texto-pokedex);
+}
+
+.lista-titulo > span {
+  color: var(--texto-secundario);
+}
+
+.grid-pokemon {
+  gap: 16px;
+}
+
+.card-pokemon {
+  background: var(--tela-pokedex);
+  border: 2px solid #d8c5c2;
+  border-radius: 17px 17px 23px 17px;
+  box-shadow:
+    0 4px 0 #cbb6b3,
+    0 7px 13px rgba(100, 50, 50, 0.07);
+  transition: .2s ease;
+}
+
+.card-pokemon:hover {
+  transform: translateY(-5px);
+  border-color: var(--corpo-escuro);
+  box-shadow:
+    0 7px 0 var(--corpo-escuro),
+    0 12px 18px rgba(100, 50, 50, 0.10);
+}
+
+.card-selecionado {
+  border: 3px solid var(--corpo-escuro);
+  background: #f8e9e7;
+}
+
+.card-numero {
+  color: #a58d8e;
+}
+
+.card-pokemon > strong {
+  color: #3f3f3f;
+}
+
+.card-tipo {
+  border-radius: 7px;
+}
+
+/* ==========================================
+   FAVORITOS
+========================================== */
+
+.estado-vazio {
+  background: var(--tela-pokedex);
+  border: 7px solid var(--corpo-escuro);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.estado-vazio h2 {
+  color: var(--texto-pokedex);
+}
+
+.estado-vazio p {
+  color: var(--texto-secundario);
+}
+
+.estado-vazio button,
+.card-abrir {
+  background: var(--corpo-pokedex);
+  color: #3f3f3f;
+  border: 1px solid var(--corpo-escuro);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--corpo-escuro);
+}
+
+.remover-favorito {
+  background: #f5d9dc;
+  color: #934b56;
+  border: 1px solid #d9a3a7;
+}
+
+/* ==========================================
+   SOBRE
+========================================== */
+
+.sobre-conteudo {
+  background: var(--tela-pokedex);
+  border: 8px solid var(--corpo-escuro);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 0 0 2px white,
+    0 12px 25px rgba(100, 40, 50, 0.10);
+}
+
+.sobre-bola {
+  background: #e9828b;
+  border: 5px solid var(--corpo-escuro);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+}
+
+.sobre-conteudo h2 {
+  color: var(--texto-pokedex);
+}
+
+.sobre-conteudo p {
+  color: var(--texto-secundario);
+}
+
+.sobre-tags span {
+  background: #f1d7d8;
+  color: #8f4e58;
+  border: 1px solid #d9a5a8;
+  border-radius: 8px;
+}
+
+/* ==========================================
+   RODAPÉ
+========================================== */
+
+.rodape {
+  background: #e87583;
+  border-top: 5px solid #b95765;
+  color: white;
+}
+
+.rodape span {
+  color: #f8e6e5;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 800px) {
+  .inicio-conteudo {
+    padding: 35px 20px;
+  }
+
+  .menu-lateral {
+    border-radius: 28px;
+  }
+
+  .menu-opcoes {
+    padding: 20px;
+  }
+
+  .sobre-conteudo {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 560px) {
+  .inicio-conteudo {
+    border-width: 6px;
+    border-radius: 17px;
+  }
+
+  .pokedex-aparelho {
+    padding: 12px;
+    border-radius: 23px;
+  }
+
+  .aparelho-corpo {
+    padding: 10px;
+    border-width: 5px;
+  }
+
+  .sobre-conteudo {
+    border-width: 5px;
+  }
+}
+
+/* LOGO POKÉDEX */
+.logo {
+  color: #000000 !important;
+}
+
+.logo-destaque {
+  color: #ffffff !important;
+}
+
+/* HEADER */
+.topo {
+  background: #bd5968 !important;
+  border-bottom: 4px solid #000000;
+  box-shadow: 0 4px 12px rgba(100, 40, 50, 0.08);
+}
+
+/* FOOTER */
+.rodape {
+  background: #3f3f3f !important;
+  border-top: 4px solid #000000;
+  color: #ffffff !important;
+  box-shadow: 0 -4px 12px rgba(100, 40, 50, 0.06);
+}
+
+.rodape span {
+  color: #ffffff !important;
+}
+
