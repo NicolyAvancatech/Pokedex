@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -6,11 +5,10 @@ interface Pokemon {
   id: number;
   name: string;
   sprites: {
-    front_default: string;
-    front_shiny: string;
+    front_shiny: string | null;
     other: {
       "official-artwork": {
-        front_default: string;
+        front_default: string | null;
       };
     };
   };
@@ -55,21 +53,30 @@ const coresTipos: Record<string, string> = {
   normal: "#aaa99a",
   fire: "#f08030",
   water: "#6890f0",
-  electric: "#f8d030",
+  electric: "#e6bd38",
   grass: "#78c850",
-  ice: "#98d8d8",
+  ice: "#79caca",
   fighting: "#c03028",
   poison: "#a040a0",
-  ground: "#e0c068",
+  ground: "#c6a653",
   flying: "#a890f0",
-  psychic: "#f85888",
+  psychic: "#e66b91",
   bug: "#a8b820",
   rock: "#b8a038",
   ghost: "#705898",
   dragon: "#7038f8",
   dark: "#705848",
-  steel: "#b8b8d0",
-  fairy: "#ee99ac",
+  steel: "#9292aa",
+  fairy: "#df91a7",
+};
+
+const nomesStats: Record<string, string> = {
+  hp: "Vida",
+  attack: "Ataque",
+  defense: "Defesa",
+  "special-attack": "Atq. especial",
+  "special-defense": "Def. especial",
+  speed: "Velocidade",
 };
 
 function App() {
@@ -99,7 +106,7 @@ function App() {
       );
 
       if (!resposta.ok) {
-        throw new Error("Pokémon não encontrado!");
+        throw new Error("Pokémon não encontrado");
       }
 
       const dados: Pokemon = await resposta.json();
@@ -107,8 +114,8 @@ function App() {
       setPokemon(dados);
       setMostrarShiny(false);
     } catch {
-      setErro("Pokémon não encontrado. Verifique o nome ou número!");
       setPokemon(null);
+      setErro("Pokémon não encontrado. Confira o nome ou número digitado.");
     } finally {
       setCarregando(false);
     }
@@ -117,10 +124,13 @@ function App() {
   async function carregarLista() {
     try {
       setCarregando(true);
+      setErro("");
 
       const resposta = await fetch(
         "https://pokeapi.co/api/v2/pokemon?limit=151"
       );
+
+      if (!resposta.ok) throw new Error("Erro ao carregar");
 
       const dados = await resposta.json();
 
@@ -153,20 +163,22 @@ function App() {
         `https://pokeapi.co/api/v2/type/${tipo}`
       );
 
+      if (!resposta.ok) throw new Error("Erro ao filtrar");
+
       const dados = await resposta.json();
 
-      const resultados = dados.pokemon
+      const resultados: PokemonLista[] = dados.pokemon
         .slice(0, 20)
         .map((item: { pokemon: PokemonLista }) => item.pokemon);
 
       setListaPokemon(resultados);
+      setIndiceAtual(0);
 
       if (resultados.length > 0) {
-        setIndiceAtual(0);
         await buscarPokemon(resultados[0].name);
       } else {
         setPokemon(null);
-        setErro("Nenhum Pokémon encontrado.");
+        setErro("Nenhum Pokémon encontrado para esse tipo.");
       }
     } catch {
       setErro("Não foi possível filtrar os Pokémon.");
@@ -186,36 +198,21 @@ function App() {
     await buscarPokemon(listaPokemon[novoIndice].name);
   }
 
-  async function selecionarPokemon(nome: string) {
-    const indice = listaPokemon.findIndex(
-      (item) => item.name === nome
-    );
-
-    if (indice !== -1) {
-      setIndiceAtual(indice);
-    }
-
-    await buscarPokemon(nome);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function pesquisarPokemon() {
+  async function pesquisarPokemon() {
     if (!pesquisa.trim()) {
       setErro("Digite o nome ou número de um Pokémon.");
       return;
     }
 
-    buscarPokemon(pesquisa);
+    await buscarPokemon(pesquisa);
   }
 
   function alternarFavorito() {
     if (!pokemon) return;
 
-    const jaExiste = favoritos.some(
-      (item) => item.id === pokemon.id
-    );
+    const existe = favoritos.some((item) => item.id === pokemon.id);
 
-    const novaLista = jaExiste
+    const novaLista = existe
       ? favoritos.filter((item) => item.id !== pokemon.id)
       : [...favoritos, pokemon];
 
@@ -236,27 +233,43 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function imagemLista(url: string) {
-    const id = url.split("/").filter(Boolean).pop();
+  function selecionarFavorito(item: Pokemon) {
+    setPokemon(item);
+    setMostrarShiny(false);
+    setPagina("pokemons");
 
-    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
-  }
+    const indice = listaPokemon.findIndex(
+      (pokemonLista) => pokemonLista.name === item.name
+    );
 
-  function imagemPokemon(item: Pokemon) {
-    return mostrarShiny
-      ? item.sprites.front_shiny
-      : item.sprites.other["official-artwork"].front_default;
+    if (indice !== -1) setIndiceAtual(indice);
   }
 
   function estaFavoritado(id: number) {
     return favoritos.some((item) => item.id === id);
   }
 
+  function imagemPokemon(item: Pokemon) {
+    if (mostrarShiny && item.sprites.front_shiny) {
+      return item.sprites.front_shiny;
+    }
+
+    return (
+      item.sprites.other["official-artwork"].front_default ||
+      item.sprites.front_shiny ||
+      ""
+    );
+  }
+
   useEffect(() => {
     const salvos = localStorage.getItem("favoritos");
 
     if (salvos) {
-      setFavoritos(JSON.parse(salvos));
+      try {
+        setFavoritos(JSON.parse(salvos));
+      } catch {
+        setFavoritos([]);
+      }
     }
 
     carregarLista();
@@ -265,14 +278,14 @@ function App() {
   return (
     <div className="app">
 
-      {/* CABEÇALHO: SOMENTE INÍCIO */}
+      {/* CABEÇALHO */}
       <header className="topo">
-        <div className="logo">
-          <span></span> Pokédex
-        </div>
+        <button className="logo" onClick={() => abrirPagina("inicio")}>
+          <span>✿</span> Pokédex
+        </button>
 
         <button
-          className={`botao-inicio ${pagina === "inicio" ? "ativo" : ""}`}
+          className="botao-inicio"
           onClick={() => abrirPagina("inicio")}
         >
           Início
@@ -290,19 +303,20 @@ function App() {
 
               <h1>POKÉDEX</h1>
 
+              <p>Um mundo cheio de descobertas espera por você.</p>
+
               <button
                 className="botao-aventura"
                 onClick={() => abrirPagina("menu")}
               >
-                Sua aventura começa aqui.
-                <span> → </span>
+                Sua aventura começa aqui. <span>→</span>
               </button>
             </div>
           </div>
         </main>
       )}
 
-      {/* TELA DE MENU */}
+      {/* MENU PRINCIPAL */}
       {pagina === "menu" && (
         <main className="tela-menu">
           <div className="menu-conteudo">
@@ -310,15 +324,15 @@ function App() {
               ESCOLHA SEU DESTINO
             </span>
 
-
+            <h1>Olá, treinador!</h1>
             <p>O que deseja explorar hoje?</p>
 
             <div className="opcoes-menu">
               <button onClick={() => abrirPagina("pokemons")}>
-                <span className="icone-menu"><img src="pokedex.svg" alt="pokedex" /></span>
+                <span className="icone-menu">✿</span>
                 <span className="texto-opcao">
-                  <strong>Pokemons</strong>
-                  <small>Explore todos os Pokemon</small>
+                  <strong>Pokémons</strong>
+                  <small>Explore o mundo Pokémon</small>
                 </span>
                 <span className="seta-menu">→</span>
               </button>
@@ -327,7 +341,7 @@ function App() {
                 <span className="icone-menu">♥</span>
                 <span className="texto-opcao">
                   <strong>Favoritos</strong>
-                  <small>Veja sua coleção especial</small>
+                  <small>Seus Pokémon especiais</small>
                 </span>
                 <span className="seta-menu">→</span>
               </button>
@@ -352,264 +366,378 @@ function App() {
         </main>
       )}
 
-      {/* PÁGINA DOS POKÉMONS */}
-      {pagina === "pokemons" && (
-        <main className="pagina-conteudo">
-          <button className="voltar" onClick={() => abrirPagina("menu")}>
-            ← Voltar ao menu
-          </button>
+      {/* ÁREA INTERNA COM MENU LATERAL */}
+      {["pokemons", "favoritos", "sobre"].includes(pagina) && (
+        <div className="area-interna">
 
-          <div className="titulo-pagina">
-            <span> SUA ENCICLOPÉDIA POKEMON </span>
-            <h1>Pokemons</h1>
-            <p>Descubra informações sobre seus Pokemon favoritos.</p>
-          </div>
+          <aside className="menu-lateral">
+            <div className="lateral-logo">
+              <span>✿</span>
+              <strong>Pokédex</strong>
+              <small>Seu mundo Pokémon</small>
+            </div>
 
-          <div className="pesquisa-container">
-            <input
-              type="text"
-              placeholder="Pesquise por nome ou número..."
-              value={pesquisa}
-              onChange={(e) => setPesquisa(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") pesquisarPokemon();
-              }}
-            />
+            <div className="lateral-separador">
+              NAVEGAÇÃO
+            </div>
 
-            <button onClick={pesquisarPokemon}>Pesquisar</button>
-          </div>
-
-          <div className="filtro-tipos">
-            <label>Filtrar por tipo:</label>
-
-            <select
-              value={tipoSelecionado}
-              onChange={(e) => filtrarTipo(e.target.value)}
+            <button
+              className="item-menu"
+              onClick={() => abrirPagina("inicio")}
             >
-              <option value="">Todos os tipos</option>
+              <span>⌂</span> Início
+            </button>
 
-              {Object.entries(nomesTipos).map(([valor, nome]) => (
-                <option key={valor} value={valor}>
-                  {nome}
-                </option>
-              ))}
-            </select>
-          </div>
+            <button
+              className={`item-menu ${pagina === "pokemons" ? "selecionado" : ""}`}
+              onClick={() => abrirPagina("pokemons")}
+            >
+              <span>✿</span> Pokémons
+            </button>
 
-          {carregando && (
-            <p className="mensagem">Carregando Pokémon...</p>
-          )}
+            <button
+              className={`item-menu ${pagina === "favoritos" ? "selecionado" : ""}`}
+              onClick={() => abrirPagina("favoritos")}
+            >
+              <span>♡</span> Favoritos
+              <small className="contador-lateral">{favoritos.length}</small>
+            </button>
 
-          {erro && <p className="erro">{erro}</p>}
+            <button
+              className={`item-menu ${pagina === "sobre" ? "selecionado" : ""}`}
+              onClick={() => abrirPagina("sobre")}
+            >
+              <span>✧</span> Sobre
+            </button>
 
-          {pokemon && !carregando && (
-            <section className="pokemon-destaque">
-              <div className="pokemon-imagem">
-                <span className="numero-pokemon">
-                  #{String(pokemon.id).padStart(3, "0")}
-                </span>
+            <div className="lateral-rodape">
+              <span>♡</span>
+              <p>Explore, descubra e se divirta!</p>
+            </div>
 
-                <img src={imagemPokemon(pokemon)} alt={pokemon.name} />
-              </div>
+            <button
+              className="botao-voltar-lateral"
+              onClick={() => abrirPagina("menu")}
+            >
+              ← Menu principal
+            </button>
+          </aside>
 
-              <div className="pokemon-informacoes">
-                <h2>{pokemon.name}</h2>
+          <main className="conteudo-interno">
 
-                <div className="tipos">
-                  {pokemon.types.map((item) => (
-                    <span
-                      key={item.type.name}
-                      style={{
-                        backgroundColor: coresTipos[item.type.name],
-                      }}
-                    >
-                      {nomesTipos[item.type.name]}
+            {/* PÁGINA DOS POKÉMONS */}
+            {pagina === "pokemons" && (
+              <section className="pagina-pokemon">
+
+                <div className="cabecalho-pagina">
+                  <div>
+                    <span className="mini-etiqueta">
+                      SUA ENCICLOPÉDIA DIGITAL
                     </span>
-                  ))}
-                </div>
-
-                <div className="botoes-pokemon">
-                  <button onClick={() => setMostrarShiny(!mostrarShiny)}>
-                    ✨ {mostrarShiny ? "Normal" : "Shiny"}
-                  </button>
-
-                  <button
-                    className={estaFavoritado(pokemon.id) ? "favoritado" : ""}
-                    onClick={alternarFavorito}
-                  >
-                    {estaFavoritado(pokemon.id)
-                      ? "♥ Favoritado"
-                      : "♡ Favoritar"}
-                  </button>
-                </div>
-
-                <div className="medidas">
-                  <div>
-                    <span>Altura</span>
-                    <strong>{pokemon.height / 10} m</strong>
+                    <h1>Explore os Pokémon</h1>
+                    <p>Conheça cada detalhe do seu próximo companheiro.</p>
                   </div>
 
-                  <div>
-                    <span>Peso</span>
-                    <strong>{pokemon.weight / 10} kg</strong>
+                  <div className="cabecalho-decoracao">✿</div>
+                </div>
+
+                <div className="barra-ferramentas">
+                  <div className="pesquisa-container">
+                    <span>⌕</span>
+                    <input
+                      type="text"
+                      placeholder="Pesquise por nome ou número..."
+                      value={pesquisa}
+                      onChange={(e) => setPesquisa(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") pesquisarPokemon();
+                      }}
+                    />
+                    <button onClick={pesquisarPokemon}>
+                      Pesquisar
+                    </button>
+                  </div>
+
+                  <div className="filtro-tipos">
+                    <label htmlFor="filtro-tipo">Tipo</label>
+                    <select
+                      id="filtro-tipo"
+                      value={tipoSelecionado}
+                      onChange={(e) => filtrarTipo(e.target.value)}
+                    >
+                      <option value="">Todos</option>
+                      {Object.entries(nomesTipos).map(([valor, nome]) => (
+                        <option key={valor} value={valor}>
+                          {nome}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
-                <h3>Estatísticas</h3>
+                {carregando && (
+                  <div className="mensagem-carregando">
+                    <span>✿</span>
+                    <p>Preparando sua Pokédex...</p>
+                  </div>
+                )}
 
-                <div className="estatisticas">
-                  {pokemon.stats.map((stat) => (
-                    <div className="stat" key={stat.stat.name}>
-                      <div className="stat-titulo">
-                        <span>{stat.stat.name.replace("-", " ")}</span>
-                        <strong>{stat.base_stat}</strong>
+                {erro && <p className="erro">{erro}</p>}
+
+                {!carregando && pokemon && (
+                  <div className="painel-pokemon">
+
+                    {/* ÁREA CENTRAL */}
+                    <section className="pokemon-visual">
+                      <div className="visual-topo">
+                        <span>POKÉMON EM DESTAQUE</span>
+                        <strong>
+                          Nº {String(pokemon.id).padStart(3, "0")}
+                        </strong>
                       </div>
 
-                      <div className="barra">
-                        <div
-                          style={{
-                            width: `${Math.min(
-                              stat.base_stat / 2.55,
-                              100
-                            )}%`,
-                          }}
+                      <div className="imagem-fundo">
+                        <span className="decoracao-visual decoracao-um">✿</span>
+                        <span className="decoracao-visual decoracao-dois">✧</span>
+                        <span className="decoracao-visual decoracao-tres">♡</span>
+
+                        <img
+                          src={imagemPokemon(pokemon)}
+                          alt={pokemon.name}
+                          className="imagem-destaque"
                         />
                       </div>
-                    </div>
-                  ))}
+
+                      <div className="identificacao-pokemon">
+                        <span>OLÁ, EU SOU</span>
+                        <h2>{pokemon.name}</h2>
+
+                        <div className="tipos">
+                          {pokemon.types.map((item) => (
+                            <span
+                              key={item.type.name}
+                              style={{
+                                backgroundColor: coresTipos[item.type.name],
+                              }}
+                            >
+                              {nomesTipos[item.type.name]}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="controles-pokemon">
+                        <button
+                          onClick={() => navegarPokemon(-1)}
+                          title="Pokémon anterior"
+                        >
+                          ←
+                        </button>
+
+                        <span>
+                          {indiceAtual + 1} / {listaPokemon.length}
+                        </span>
+
+                        <button
+                          onClick={() => navegarPokemon(1)}
+                          title="Próximo Pokémon"
+                        >
+                          →
+                        </button>
+                      </div>
+                    </section>
+
+                    {/* PAINEL DE INFORMAÇÕES */}
+                    <aside className="painel-informacoes">
+                      <div className="informacoes-topo">
+                        <div>
+                          <span className="mini-etiqueta">FICHA POKÉMON</span>
+                          <h2>Informações</h2>
+                        </div>
+
+                        <span className="icone-ficha">♡</span>
+                      </div>
+
+                      <div className="acoes-pokemon">
+                        <button
+                          className={mostrarShiny ? "acao-ativa" : ""}
+                          onClick={() => setMostrarShiny(!mostrarShiny)}
+                        >
+                          ✨ {mostrarShiny ? "Ver normal" : "Ver Shiny"}
+                        </button>
+
+                        <button
+                          className={estaFavoritado(pokemon.id) ? "favoritado" : ""}
+                          onClick={alternarFavorito}
+                        >
+                          {estaFavoritado(pokemon.id)
+                            ? "♥ Favoritado"
+                            : "♡ Favoritar"}
+                        </button>
+                      </div>
+
+                      <div className="medidas">
+                        <div className="medida-card">
+                          <span>Altura</span>
+                          <strong>{pokemon.height / 10} m</strong>
+                        </div>
+
+                        <div className="medida-card">
+                          <span>Peso</span>
+                          <strong>{pokemon.weight / 10} kg</strong>
+                        </div>
+                      </div>
+
+                      <div className="estatisticas-container">
+                        <div className="titulo-estatisticas">
+                          <h3>Estatísticas</h3>
+                          <span>BASE</span>
+                        </div>
+
+                        <div className="estatisticas">
+                          {pokemon.stats.map((stat) => (
+                            <div className="stat" key={stat.stat.name}>
+                              <div className="stat-titulo">
+                                <span>
+                                  {nomesStats[stat.stat.name] || stat.stat.name}
+                                </span>
+                                <strong>{stat.base_stat}</strong>
+                              </div>
+
+                              <div className="barra">
+                                <div
+                                  style={{
+                                    width: `${Math.min(
+                                      (stat.base_stat / 255) * 100,
+                                      100
+                                    )}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="dica-pokemon">
+                        <span>✧</span>
+                        <p>
+                          Continue explorando para descobrir novos Pokémon!
+                        </p>
+                      </div>
+                    </aside>
+                  </div>
+                )}
+
+                {!carregando && !pokemon && !erro && (
+                  <div className="mensagem-vazia">
+                    Pesquise um Pokémon para começar!
+                  </div>
+                )}
+
+              </section>
+            )}
+
+            {/* PÁGINA DE FAVORITOS */}
+            {pagina === "favoritos" && (
+              <section className="pagina-secundaria">
+                <div className="cabecalho-pagina">
+                  <div>
+                    <span className="mini-etiqueta">SEUS COMPANHEIROS</span>
+                    <h1>Meus favoritos ♥</h1>
+                    <p>Os Pokémon que você escolheu guardar.</p>
+                  </div>
                 </div>
 
-                <div className="navegar-pokemon">
-                  <button onClick={() => navegarPokemon(-1)}>
-                    ← Anterior
-                  </button>
+                {favoritos.length === 0 ? (
+                  <div className="sem-favoritos">
+                    <span>♡</span>
+                    <h2>Seu cantinho está vazio!</h2>
+                    <p>
+                      Explore os Pokémon e favorite aqueles que você mais gosta.
+                    </p>
+                    <button onClick={() => abrirPagina("pokemons")}>
+                      Explorar Pokémon
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid-favoritos">
+                    {favoritos.map((item) => (
+                      <article className="favorito-card" key={item.id}>
+                        <button
+                          className="favorito-conteudo"
+                          onClick={() => selecionarFavorito(item)}
+                        >
+                          <span className="favorito-numero">
+                            Nº {String(item.id).padStart(3, "0")}
+                          </span>
 
-                  <button onClick={() => navegarPokemon(1)}>
-                    Próximo →
-                  </button>
+                          <img
+                            src={
+                              item.sprites.other["official-artwork"].front_default ||
+                              ""
+                            }
+                            alt={item.name}
+                          />
+
+                          <strong>{item.name}</strong>
+                        </button>
+
+                        <button
+                          className="remover-favorito"
+                          onClick={() => removerFavorito(item.id)}
+                        >
+                          ♥ Remover
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* PÁGINA SOBRE */}
+            {pagina === "sobre" && (
+              <section className="pagina-secundaria">
+                <div className="cabecalho-pagina">
+                  <div>
+                    <span className="mini-etiqueta">CONHEÇA O PROJETO</span>
+                    <h1>Sobre a Pokédex</h1>
+                    <p>Um pequeno espaço para explorar o universo Pokémon.</p>
+                  </div>
                 </div>
-              </div>
-            </section>
-          )}
 
-          <section className="colecao">
-            <div className="titulo-secao">
-              <h2>Explore os Pokémon</h2>
-              <span>{listaPokemon.length} encontrados</span>
-            </div>
+                <div className="sobre-card">
+                  <span className="sobre-icone">✿</span>
+                  <h2>Seu universo Pokémon!</h2>
 
-            <div className="grid-pokemon">
-              {listaPokemon.map((item) => (
-                <button
-                  className="card-pokemon"
-                  key={item.name}
-                  onClick={() => selecionarPokemon(item.name)}
-                >
-                  <img src={imagemLista(item.url)} alt={item.name} loading="lazy" />
-                  <span>{item.name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        </main>
-      )}
+                  <p>
+                    Esta Pokédex foi desenvolvida para explorar o universo
+                    Pokémon de uma maneira interativa e divertida.
+                  </p>
 
-      {/* PÁGINA DE FAVORITOS */}
-      {pagina === "favoritos" && (
-        <main className="pagina-conteudo">
-          <button className="voltar" onClick={() => abrirPagina("menu")}>
-            ← Voltar ao menu
-          </button>
+                  <p>
+                    Aqui você pode pesquisar Pokémon, consultar suas
+                    informações, descobrir seus tipos, visualizar estatísticas
+                    e montar sua própria lista de favoritos.
+                  </p>
 
-          <div className="titulo-pagina">
-            <span> SUA COLEÇÃO ESPECIAL </span>
-            <h1>Favoritos ♥</h1>
-            <p>Seus Pokémon favoritos estão guardados aqui.</p>
-          </div>
-
-          {favoritos.length === 0 ? (
-            <div className="sem-favoritos">
-              <span>♡</span>
-              <h2>Nenhum favorito ainda!</h2>
-              <p>
-                Adicione Pokémon à sua coleção clicando no botão de favoritar.
-              </p>
-
-              <button onClick={() => abrirPagina("pokemons")}>
-                Explorar Pokémon
-              </button>
-            </div>
-          ) : (
-            <div className="grid-pokemon">
-              {favoritos.map((item) => (
-                <div className="card-favorito" key={item.id}>
-                  <button
-                    className="card-pokemon"
-                    onClick={() => {
-                      abrirPagina("pokemons");
-                      buscarPokemon(item.name);
-                    }}
-                  >
-                    <img
-                      src={item.sprites.other["official-artwork"].front_default}
-                      alt={item.name}
-                    />
-                    <span>{item.name}</span>
-                  </button>
-
-                  <button
-                    className="remover-favorito"
-                    onClick={() => removerFavorito(item.id)}
-                  >
-                    ♥ Remover
-                  </button>
+                  <div className="tecnologias">
+                    <span>React</span>
+                    <span>TypeScript</span>
+                    <span>CSS</span>
+                    <span>PokéAPI</span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </main>
-      )}
+              </section>
+            )}
 
-      {/* PÁGINA SOBRE */}
-      {pagina === "sobre" && (
-        <main className="pagina-conteudo">
-          <button className="voltar" onClick={() => abrirPagina("menu")}>
-            ← Voltar ao menu
-          </button>
-
-          <div className="titulo-pagina">
-            <span> CONHEÇA O PROJETO </span>
-            <h1>Sobre a Pokédex</h1>
-          </div>
-
-          <section className="sobre-card">
-            <div className="sobre-icone"></div>
-
-            <h2>Seu universo Pokémon!</h2>
-
-            <p>
-              Esta Pokédex foi desenvolvida para explorar o universo Pokémon
-              de uma maneira interativa e divertida.
-            </p>
-
-            <p>
-              Aqui você pode pesquisar Pokémon, consultar suas informações,
-              descobrir seus tipos, visualizar estatísticas e montar sua
-              própria lista de favoritos.
-            </p>
-
-            <div className="tecnologias">
-              <span>React</span>
-              <span>TypeScript</span>
-              <span>CSS</span>
-              <span>PokéAPI</span>
-            </div>
-          </section>
-        </main>
+          </main>
+        </div>
       )}
 
       <footer className="rodape">
-        <p>Pokédex</p>
+        <p>Feito com carinho ♡ • Pokédex</p>
       </footer>
     </div>
   );
