@@ -41,6 +41,14 @@ const coresTipos: Record<string, string> = {
   dark: "#8c8797", steel: "#aebbc4", fairy: "#e8a9c5",
 };
 
+function Pokebola({ pequena = false }: { pequena?: boolean }) {
+  return (
+    <div className={pequena ? "mini-pokebola" : "pokebola-grande"}>
+      <span className="pokebola-centro" />
+    </div>
+  );
+}
+
 function App() {
   const [pagina, setPagina] = useState<Pagina>("inicio");
   const [pokemon, setPokemon] = useState<Pokemon | null>(null);
@@ -48,7 +56,6 @@ function App() {
   const [favoritos, setFavoritos] = useState<number[]>([]);
   const [pesquisa, setPesquisa] = useState("");
   const [tipoSelecionado, setTipoSelecionado] = useState("");
-  const [indiceAtual, setIndiceAtual] = useState(0);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [mostrarShiny, setMostrarShiny] = useState(false);
@@ -56,7 +63,15 @@ function App() {
 
   useEffect(() => {
     const salvos = localStorage.getItem("pokemon-favoritos");
-    if (salvos) setFavoritos(JSON.parse(salvos));
+
+    if (salvos) {
+      try {
+        setFavoritos(JSON.parse(salvos));
+      } catch {
+        setFavoritos([]);
+      }
+    }
+
     carregarLista();
   }, []);
 
@@ -74,12 +89,13 @@ function App() {
       if (!resposta.ok) throw new Error("Pokémon não encontrado!");
 
       const dados: Pokemon = await resposta.json();
+
       setPokemon(dados);
       setMostrarShiny(false);
       setMostrarDetalhes(true);
       setPagina("pokemons");
     } catch {
-      setErro("Não encontramos esse Pokemon. Tente outro nome ou número.");
+      setErro("Não encontramos esse Pokémon. Tente outro nome ou número.");
     } finally {
       setCarregando(false);
     }
@@ -90,6 +106,7 @@ function App() {
       const resposta = await fetch(
         "https://pokeapi.co/api/v2/pokemon?limit=151"
       );
+
       const dados = await resposta.json();
 
       const resultados = await Promise.all(
@@ -100,16 +117,18 @@ function App() {
       );
 
       setListaPokemon(resultados);
+
       if (resultados.length > 0) {
-        setPokemon(resultados[0]);
+        setPokemon((atual) => atual || resultados[0]);
       }
     } catch {
-      setErro("Não foi possível carregar os Pokemons.");
+      setErro("Não foi possível carregar os Pokémons.");
     }
   }
 
   async function filtrarTipo(tipo: string) {
     setTipoSelecionado(tipo);
+    setErro("");
 
     if (!tipo) {
       carregarLista();
@@ -120,6 +139,7 @@ function App() {
       const resposta = await fetch(
         `https://pokeapi.co/api/v2/type/${tipo}`
       );
+
       const dados = await resposta.json();
 
       const resultados = await Promise.all(
@@ -133,22 +153,18 @@ function App() {
 
       setListaPokemon(resultados);
     } catch {
-      setErro("Não foi possível filtrar os Pokemons.");
+      setErro("Não foi possível filtrar os Pokémons.");
     }
-  }
-
-  function selecionarPokemon(nome: string) {
-    buscarPokemon(nome);
   }
 
   function navegarPokemon(direcao: number) {
     if (!listaPokemon.length || !pokemon) return;
 
     const indice = listaPokemon.findIndex((p) => p.id === pokemon.id);
+    const indiceAtual = indice < 0 ? 0 : indice;
     const novoIndice =
-      (indice + direcao + listaPokemon.length) % listaPokemon.length;
+      (indiceAtual + direcao + listaPokemon.length) % listaPokemon.length;
 
-    setIndiceAtual(novoIndice);
     setPokemon(listaPokemon[novoIndice]);
     setMostrarShiny(false);
   }
@@ -174,6 +190,11 @@ function App() {
     return favoritos.includes(id);
   }
 
+  function selecionarPokemon(nome: string) {
+    setErro("");
+    buscarPokemon(nome);
+  }
+
   const imagemPokemon = (item: Pokemon) =>
     mostrarShiny
       ? item.sprites.other?.["official-artwork"]?.front_shiny ||
@@ -189,15 +210,14 @@ function App() {
 
   return (
     <div className="app">
-      
-    <header className="topo">
-      <button className="logo" onClick={() => setPagina("inicio")}>
-        <span className="mini-pokebola">
-          <span />
-        </span>
-        <span>Poké<span className="logo-destaque">dex</span></span>
-      </button>
-    </header>
+      <header className="topo">
+        <button className="logo" onClick={() => setPagina("inicio")}>
+          <Pokebola pequena />
+          <span>
+            Poké<span className="logo-destaque">dex</span>
+          </span>
+        </button>
+      </header>
 
       <main>
         {pagina === "inicio" && (
@@ -207,15 +227,19 @@ function App() {
 
             <div className="inicio-conteudo">
               <div className="inicio-pokebola">
-                <div className="pokebola-grande">
-                  <div className="pokebola-centro" />
-                </div>
+                <Pokebola />
               </div>
 
-              <span className="inicio-etiqueta">SEU GUIA POKEMON</span>
-              <h1>Sua aventura<br /><span>começa aqui.</span></h1>
+              <span className="inicio-etiqueta">SEU GUIA POKÉMON</span>
+
+              <h1>
+                Sua aventura
+                <br />
+                <span>começa aqui.</span>
+              </h1>
+
               <p>
-                Descubra novos Pokemons, conheça suas habilidades
+                Descubra novos Pokémons, conheça suas habilidades
                 e monte sua própria coleção.
               </p>
 
@@ -227,7 +251,9 @@ function App() {
               </button>
             </div>
 
-            <div className="inicio-rodape">UMA JORNADA CHEIA DE DESCOBERTAS</div>
+            <div className="inicio-rodape">
+              UMA JORNADA CHEIA DE DESCOBERTAS
+            </div>
           </section>
         )}
 
@@ -243,9 +269,7 @@ function App() {
 
               <div className="menu-tela">
                 <div className="menu-ilustracao">
-                  <div className="pokebola-grande menu-bola">
-                    <div className="pokebola-centro" />
-                  </div>
+                  <Pokebola />
                 </div>
                 <h1>Olá, treinador!</h1>
                 <p>O que vamos descobrir hoje?</p>
@@ -254,7 +278,11 @@ function App() {
 
               <div className="menu-controles">
                 <div className="controle-redondo" />
-                <div className="controle-linhas"><i /><i /><i /></div>
+                <div className="controle-linhas">
+                  <i />
+                  <i />
+                  <i />
+                </div>
               </div>
             </div>
 
@@ -262,28 +290,37 @@ function App() {
               <span className="menu-sobretitulo">CENTRAL DE COMANDO</span>
               <h2>Escolha seu destino</h2>
               <p className="menu-descricao">
-                Prepare-se para explorar o mundo Pokemon.
+                Prepare-se para explorar o mundo Pokémon.
               </p>
 
-              <button className="opcao-menu" onClick={() => setPagina("pokemons")}>
+              <button
+                className="opcao-menu"
+                onClick={() => setPagina("pokemons")}
+              >
                 <span className="opcao-icone icone-vermelho">✿</span>
                 <span className="opcao-texto">
-                  <strong>Pokemons</strong>
+                  <strong>Pokémons</strong>
                   <small>Explore e descubra espécies</small>
                 </span>
                 <span className="opcao-seta">›</span>
               </button>
 
-              <button className="opcao-menu" onClick={() => setPagina("favoritos")}>
+              <button
+                className="opcao-menu"
+                onClick={() => setPagina("favoritos")}
+              >
                 <span className="opcao-icone icone-rosa">♡</span>
                 <span className="opcao-texto">
                   <strong>Favoritos</strong>
-                  <small>Seus pokemons preferidos</small>
+                  <small>Seus Pokémons preferidos</small>
                 </span>
                 <span className="opcao-seta">›</span>
               </button>
 
-              <button className="opcao-menu" onClick={() => setPagina("sobre")}>
+              <button
+                className="opcao-menu"
+                onClick={() => setPagina("sobre")}
+              >
                 <span className="opcao-icone icone-azul">✧</span>
                 <span className="opcao-texto">
                   <strong>Sobre</strong>
@@ -301,7 +338,9 @@ function App() {
               </button>
 
               <div className="menu-rodape">
-                <span></span> POKÉDEX DIGITAL <span></span>
+                <span />
+                POKÉDEX DIGITAL
+                <span />
               </div>
             </div>
           </section>
@@ -311,7 +350,9 @@ function App() {
           <section className="pagina-pokedex">
             <div className="pagina-cabecalho">
               <div>
-                <span className="mini-legenda">ENCONTRE SEU PRÓXIMO COMPANHEIRO DE AVENTURA</span>
+                <span className="mini-legenda">
+                  ENCONTRE SEU PRÓXIMO COMPANHEIRO DE AVENTURA
+                </span>
               </div>
               <button className="voltar" onClick={() => setPagina("menu")}>
                 ← Voltar
@@ -324,10 +365,14 @@ function App() {
                 <input
                   value={pesquisa}
                   onChange={(e) => setPesquisa(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && buscarPokemon(pesquisa)}
+                  onKeyDown={(e) =>
+                    e.key === "Enter" && buscarPokemon(pesquisa)
+                  }
                   placeholder="Pesquise pelo nome ou número..."
                 />
-                <button onClick={() => buscarPokemon(pesquisa)}>Buscar</button>
+                <button onClick={() => buscarPokemon(pesquisa)}>
+                  Buscar
+                </button>
               </div>
 
               <select
@@ -336,27 +381,39 @@ function App() {
               >
                 <option value="">Todos os tipos</option>
                 {tiposDisponiveis.map((tipo) => (
-                  <option key={tipo} value={tipo}>{nomesTipos[tipo]}</option>
+                  <option key={tipo} value={tipo}>
+                    {nomesTipos[tipo]}
+                  </option>
                 ))}
               </select>
             </div>
 
             {erro && <p className="mensagem-erro">{erro}</p>}
-            {carregando && <p className="mensagem-carregando">Consultando a Pokédex...</p>}
+            {carregando && (
+              <p className="mensagem-carregando">
+                Consultando a Pokédex...
+              </p>
+            )}
 
             {pokemon && (
               <div className="pokedex-aparelho">
                 <div className="aparelho-cabecalho">
                   <div className="aparelho-luzes">
-                    <span /><span /><span />
+                    <span />
+                    <span />
+                    <span />
                   </div>
-                  <span className="aparelho-numero">NO. {String(pokemon.id).padStart(3, "0")}</span>
+                  <span className="aparelho-numero">
+                    NO. {String(pokemon.id).padStart(3, "0")}
+                  </span>
                 </div>
 
                 <div className="aparelho-corpo">
                   <div className="pokemon-visual">
                     <div className="visual-topo">
-                      <span className="visual-codigo">#{String(pokemon.id).padStart(3, "0")}</span>
+                      <span className="visual-codigo">
+                        #{String(pokemon.id).padStart(3, "0")}
+                      </span>
                     </div>
 
                     <div
@@ -364,7 +421,7 @@ function App() {
                       style={{
                         background: `radial-gradient(circle, ${
                           coresTipos[pokemon.types[0]?.type.name] || "#f2d9d9"
-                        }55, #fff8f7 72%)`
+                        }55, #fff8f7 72%)`,
                       }}
                     >
                       <div className="circulo-imagem" />
@@ -372,7 +429,7 @@ function App() {
                     </div>
 
                     <div className="visual-rodape">
-                      <span>IDENTIFICAÇÃO DE POKEMON</span>
+                      <span>IDENTIFICAÇÃO DE POKÉMON</span>
                       <span className="visual-indicador">● ● ●</span>
                     </div>
                   </div>
@@ -381,13 +438,17 @@ function App() {
                     <span className="pokemon-numero">
                       N° {String(pokemon.id).padStart(3, "0")}
                     </span>
+
                     <h2>{pokemon.name}</h2>
 
                     <div className="tipos-pokemon">
                       {pokemon.types.map((tipo) => (
                         <span
                           key={tipo.type.name}
-                          style={{ background: coresTipos[tipo.type.name] || "#ccc" }}
+                          style={{
+                            background:
+                              coresTipos[tipo.type.name] || "#ccc",
+                          }}
                         >
                           {nomesTipos[tipo.type.name] || tipo.type.name}
                         </span>
@@ -412,8 +473,11 @@ function App() {
                         className="botao-favorito"
                         onClick={alternarFavorito}
                       >
-                        {estaFavoritado(pokemon.id) ? "♥ Favoritado" : "♡ Favoritar"}
+                        {estaFavoritado(pokemon.id)
+                          ? "♥ Favoritado"
+                          : "♡ Favoritar"}
                       </button>
+
                       <button
                         className="botao-shiny"
                         onClick={() => setMostrarShiny(!mostrarShiny)}
@@ -426,7 +490,9 @@ function App() {
                       className="botao-detalhes"
                       onClick={() => setMostrarDetalhes(!mostrarDetalhes)}
                     >
-                      {mostrarDetalhes ? "Ocultar estatísticas" : "Ver estatísticas"} 
+                      {mostrarDetalhes
+                        ? "Ocultar estatísticas"
+                        : "Ver estatísticas"}
                       <span>{mostrarDetalhes ? "−" : "+"}</span>
                     </button>
 
@@ -436,7 +502,14 @@ function App() {
                           <div className="stat-linha" key={stat.stat.name}>
                             <span>{stat.stat.name.replace("-", " ")}</span>
                             <div className="stat-barra">
-                              <div style={{ width: `${Math.min(stat.base_stat, 150) / 150 * 100}%` }} />
+                              <div
+                                style={{
+                                  width: `${
+                                    (Math.min(stat.base_stat, 150) / 150) *
+                                    100
+                                  }%`,
+                                }}
+                              />
                             </div>
                             <strong>{stat.base_stat}</strong>
                           </div>
@@ -445,8 +518,12 @@ function App() {
                     )}
 
                     <div className="navegacao-pokemon">
-                      <button onClick={() => navegarPokemon(-1)}>← Anterior</button>
-                      <button onClick={() => navegarPokemon(1)}>Próximo →</button>
+                      <button onClick={() => navegarPokemon(-1)}>
+                        ← Anterior
+                      </button>
+                      <button onClick={() => navegarPokemon(1)}>
+                        Próximo →
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -456,7 +533,7 @@ function App() {
             <div className="lista-titulo">
               <div>
                 <span className="mini-legenda">CATÁLOGO</span>
-                <h2>Explore os Pokemons</h2>
+                <h2>Explore os Pokémons</h2>
               </div>
               <span>{listaPokemon.length} encontrados</span>
             </div>
@@ -464,11 +541,15 @@ function App() {
             <div className="grid-pokemon">
               {listaPokemon.map((item) => (
                 <button
-                  className={`card-pokemon ${pokemon?.id === item.id ? "card-selecionado" : ""}`}
+                  className={`card-pokemon ${
+                    pokemon?.id === item.id ? "card-selecionado" : ""
+                  }`}
                   key={item.id}
                   onClick={() => selecionarPokemon(item.name)}
                 >
-                  <span className="card-numero">#{String(item.id).padStart(3, "0")}</span>
+                  <span className="card-numero">
+                    #{String(item.id).padStart(3, "0")}
+                  </span>
                   <img
                     src={
                       item.sprites.other?.["official-artwork"]?.front_default ||
@@ -480,10 +561,11 @@ function App() {
                   <span
                     className="card-tipo"
                     style={{
-                      background: coresTipos[item.types[0]?.type.name] || "#ddd"
+                      background:
+                        coresTipos[item.types[0]?.type.name] || "#ddd",
                     }}
                   >
-                    {nomesTipos[item.types[0]?.type.name] || "Pokemon"}
+                    {nomesTipos[item.types[0]?.type.name] || "Pokémon"}
                   </span>
                 </button>
               ))}
@@ -496,37 +578,59 @@ function App() {
             <div className="pagina-cabecalho">
               <div>
                 <span className="mini-legenda">SUA COLEÇÃO ESPECIAL</span>
-                <h1>Meus <span>favoritos</span> ♡</h1>
-                <p>Uma seleção dos Pokemons que conquistaram seu coração.</p>
+                <h1>
+                  Meus <span>favoritos</span> ♡
+                </h1>
+                <p>
+                  Uma seleção dos Pokémons que conquistaram seu coração.
+                </p>
               </div>
-              <button className="voltar" onClick={() => setPagina("menu")}>← Voltar</button>
+              <button className="voltar" onClick={() => setPagina("menu")}>
+                ← Voltar
+              </button>
             </div>
 
             {listaFavoritos.length === 0 ? (
               <div className="estado-vazio">
                 <span>♡</span>
                 <h2>Nenhum favorito ainda</h2>
-                <p>Explore a Pokédex e salve seus Pokemons preferidos!</p>
-                <button onClick={() => setPagina("pokemons")}>Explorar Pokemons</button>
+                <p>
+                  Explore a Pokédex e salve seus Pokémons preferidos!
+                </p>
+                <button onClick={() => setPagina("pokemons")}>
+                  Explorar Pokémons
+                </button>
               </div>
             ) : (
               <div className="grid-pokemon">
                 {listaFavoritos.map((item) => (
-                  <div className="card-pokemon favorito-card" key={item.id}>
+                  <div
+                    className="card-pokemon favorito-card"
+                    key={item.id}
+                  >
                     <button
                       className="remover-favorito"
                       onClick={() => removerFavorito(item.id)}
-                    >♥</button>
-                    <span className="card-numero">#{String(item.id).padStart(3, "0")}</span>
+                    >
+                      ♥
+                    </button>
+                    <span className="card-numero">
+                      #{String(item.id).padStart(3, "0")}
+                    </span>
                     <img
-                      src={item.sprites.other?.["official-artwork"]?.front_default || item.sprites.front_default}
+                      src={
+                        item.sprites.other?.["official-artwork"]?.front_default ||
+                        item.sprites.front_default
+                      }
                       alt={item.name}
                     />
                     <strong>{item.name}</strong>
                     <button
                       className="card-abrir"
                       onClick={() => selecionarPokemon(item.name)}
-                    >Ver Pokemon</button>
+                    >
+                      Ver Pokémon
+                    </button>
                   </div>
                 ))}
               </div>
@@ -539,24 +643,28 @@ function App() {
             <div className="pagina-cabecalho">
               <div>
                 <span className="mini-legenda">CONHEÇA O PROJETO</span>
-                <h1>Sobre a <span>Pokédex</span></h1>
-                <p>Um pequeno universo de descobertas Pokemon.</p>
+                <h1>
+                  Sobre a <span>Pokédex</span>
+                </h1>
+                <p>Um pequeno universo de descobertas Pokémon.</p>
               </div>
-              <button className="voltar" onClick={() => setPagina("menu")}>← Voltar</button>
+              <button className="voltar" onClick={() => setPagina("menu")}>
+                ← Voltar
+              </button>
             </div>
 
             <div className="sobre-conteudo">
               <div className="sobre-bola">
-                <div className="pokebola-grande"><div className="pokebola-centro" /></div>
+                <Pokebola />
               </div>
               <div>
                 <span className="mini-legenda">POKÉDEX DIGITAL</span>
-                <h2>Seu guia no mundo Pokemon.</h2>
+                <h2>Seu guia no mundo Pokémon.</h2>
                 <p>
-                  Esta Pokédex foi criada para explorar o universo Pokemon de
-                  maneira simples e divertida. Aqui você pode pesquisar espécies,
-                  conhecer seus tipos, consultar estatísticas e guardar seus
-                  Pokemons favoritos.
+                  Esta Pokédex foi criada para explorar o universo Pokémon
+                  de maneira simples e divertida. Aqui você pode pesquisar
+                  espécies, conhecer seus tipos, consultar estatísticas e
+                  guardar seus Pokémons favoritos.
                 </p>
                 <div className="sobre-tags">
                   <span>PokéAPI</span>
@@ -570,7 +678,7 @@ function App() {
       </main>
 
       <footer className="rodape">
-        <span>✦ POKÉDEX DIGITAL</span>
+        <span>POKÉDEX</span>
         <span>FEITO COM ♡ PARA TREINADORES</span>
       </footer>
     </div>
