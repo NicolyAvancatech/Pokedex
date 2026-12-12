@@ -35,7 +35,11 @@ interface Pokemon {
 }
 
 const API = "https://pokeapi.co/api/v2/pokemon";
-const TOTAL = 151;
+const API_ESPECIE = "https://pokeapi.co/api/v2/pokemon-species";
+const ARTE_OFICIAL =
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork";
+const TOTAL = 1025; // Pokédex nacional (1ª a 9ª geração)
+const POR_PAGINA = 72;
 const CHAVE_FAVORITOS = "pokemon-favoritos";
 const CHAVE_NOME = "pokedex-nome";
 const CHAVE_TEMA = "pokedex-tema";
@@ -94,6 +98,47 @@ const nomesStats: Record<string, string> = {
   "special-defense": "Defesa esp.",
   speed: "Velocidade",
 };
+
+interface Resumo {
+  id: number;
+  name: string;
+  types: string[];
+}
+
+interface Evolucao {
+  id: number;
+  nome: string;
+  nivel: number | null;
+}
+
+interface NoEvolucao {
+  species: { name: string; url: string };
+  evolution_details: { min_level: number | null }[];
+  evolves_to: NoEvolucao[];
+}
+
+// Cada item da lista é uma etapa da evolução (Eevee tem várias opções na mesma etapa).
+const cacheEvolucoes = new Map<number, Evolucao[][] | null>();
+
+function idDaEspecie(url: string) {
+  return Number(url.split("/").filter(Boolean).pop());
+}
+
+function achatarEvolucoes(raiz: NoEvolucao): Evolucao[][] {
+  const etapas: Evolucao[][] = [];
+  let nivelAtual: NoEvolucao[] = [raiz];
+  while (nivelAtual.length > 0) {
+    etapas.push(
+      nivelAtual.map((no) => ({
+        id: idDaEspecie(no.species.url),
+        nome: no.species.name,
+        nivel: no.evolution_details[0]?.min_level ?? null,
+      }))
+    );
+    nivelAtual = nivelAtual.flatMap((no) => no.evolves_to);
+  }
+  return etapas;
+}
 
 /* ---------- utilitários ---------- */
 
@@ -222,22 +267,21 @@ function Cartao({
   aoAbrir,
   aoFavoritar,
 }: {
-  p: Pokemon;
+  p: Resumo;
   favorito: boolean;
-  aoAbrir: (p: Pokemon) => void;
+  aoAbrir: (id: number) => void;
   aoFavoritar: (id: number) => void;
 }) {
-  const tipos = p.types.map((t) => t.type.name);
   const nome = formatarNome(p.name);
 
   return (
-    <li className="cartao" style={estiloTipo(tipos[0])}>
-      <button className="cartao-abrir" onClick={() => aoAbrir(p)}>
+    <li className="cartao" style={estiloTipo(p.types[0] ?? "normal")}>
+      <button className="cartao-abrir" onClick={() => aoAbrir(p.id)}>
         <span className="cartao-num">#{numero(p.id)}</span>
-        <img src={arte(p)} alt="" loading="lazy" />
+        <img src={`${ARTE_OFICIAL}/${p.id}.png`} alt="" loading="lazy" />
         <strong className="cartao-nome">{nome}</strong>
         <span className="cartao-tipos">
-          {tipos.map((t) => (
+          {p.types.map((t) => (
             <Etiqueta key={t} tipo={t} />
           ))}
         </span>
@@ -257,6 +301,83 @@ function Cartao({
   );
 }
 
+function Evolucoes({
+  p,
+  aoAbrir,
+}: {
+  p: Pokemon;
+  aoAbrir: (id: number) => void;
+}) {
+  const [, atualizar] = useState(0);
+
+  useEffect(() => {
+    if (cacheEvolucoes.has(p.id)) return;
+    let cancelado = false;
+
+    async function carregar() {
+      try {
+        const rEspecie = await fetch(`${API_ESPECIE}/${p.id}`);
+        if (!rEspecie.ok) throw new Error("espécie");
+        const especie: { evolution_chain: { url: string } } =
+          await rEspecie.json();
+        const rCadeia = await fetch(especie.evolution_chain.url);
+        if (!rCadeia.ok) throw new Error("cadeia");
+        const cadeia: { chain: NoEvolucao } = await rCadeia.json();
+        cacheEvolucoes.set(p.id, achatarEvolucoes(cadeia.chain));
+      } catch {
+        cacheEvolucoes.set(p.id, null);
+      }
+      if (!cancelado) atualizar((n) => n + 1);
+    }
+
+    carregar();
+    return () => {
+      cancelado = true;
+    };
+  }, [p.id]);
+
+  const etapas = cacheEvolucoes.get(p.id);
+
+  return (
+    <section className="evolucoes" aria-label="Evoluções">
+      <h3>Evoluções</h3>
+      {etapas === undefined ? (
+        <p className="evo-aviso">Carregando evoluções…</p>
+      ) : etapas === null ? (
+        <p className="evo-aviso">Não foi possível carregar as evoluções.</p>
+      ) : etapas.length === 1 ? (
+        <p className="evo-aviso">Este Pokémon não evolui.</p>
+      ) : (
+        <div className="evo">
+          {etapas.map((etapa, i) => (
+            <div className="evo-passo" key={i}>
+              {i > 0 && (
+                <span className="evo-seta">
+                  <Icone nome="direita" />
+                </span>
+              )}
+              <div className="evo-etapa">
+                {etapa.map((e) => (
+                  <button
+                    key={e.id}
+                    className={e.id === p.id ? "evo-item atual" : "evo-item"}
+                    aria-current={e.id === p.id ? "true" : undefined}
+                    onClick={() => aoAbrir(e.id)}
+                  >
+                    <img src={`${ARTE_OFICIAL}/${e.id}.png`} alt="" loading="lazy" />
+                    <strong>{formatarNome(e.nome)}</strong>
+                    {i > 0 && e.nivel !== null && <small>Nv. {e.nivel}</small>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Detalhe({
   p,
   favorito,
@@ -264,10 +385,12 @@ function Detalhe({
   aoFechar,
   aoNavegar,
   aoFavoritar,
+  aoAbrirId,
 }: {
   p: Pokemon;
   favorito: boolean;
   podeNavegar: boolean;
+  aoAbrirId: (id: number) => void;
   aoFechar: () => void;
   aoNavegar: (direcao: number) => void;
   aoFavoritar: (id: number) => void;
@@ -394,6 +517,75 @@ function Detalhe({
             </button>
           </div>
         </div>
+
+        <Evolucoes p={p} aoAbrir={aoAbrirId} />
+      </article>
+    </div>
+  );
+}
+
+function Creditos({ aoFechar }: { aoFechar: () => void }) {
+  const botaoFechar = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    botaoFechar.current?.focus();
+    function aoTeclar(e: KeyboardEvent) {
+      if (e.key === "Escape") aoFechar();
+    }
+    window.addEventListener("keydown", aoTeclar);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener("keydown", aoTeclar);
+    };
+  }, [aoFechar]);
+
+  return (
+    <div className="fundo-modal" onClick={aoFechar}>
+      <article
+        className="creditos"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-creditos"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={botaoFechar}
+          className="fechar"
+          onClick={aoFechar}
+          aria-label="Fechar"
+        >
+          <Icone nome="fechar" />
+        </button>
+
+        <h2 id="titulo-creditos">Créditos e direitos autorais</h2>
+
+        <h3>Este site</h3>
+        <p>
+          O código e o visual desta Pokédex são © 2026. Todos os direitos
+          reservados.
+        </p>
+
+        <h3>Pokémon</h3>
+        <p>
+          Pokémon e os nomes dos personagens são marcas registradas da
+          Nintendo, Creatures Inc. e GAME FREAK inc. Imagens e artes oficiais
+          pertencem aos seus respectivos donos. Este é um projeto de fã, sem
+          fins comerciais e sem ligação oficial com essas empresas.
+        </p>
+
+        <h3>Dados e imagens</h3>
+        <p>
+          Informações e imagens vêm da PokéAPI (pokeapi.co), um serviço
+          gratuito mantido pela comunidade.
+        </p>
+
+        <h3>Fontes</h3>
+        <p>
+          Fredoka e Nunito, distribuídas pelo Google Fonts sob a licença SIL
+          Open Font License.
+        </p>
       </article>
     </div>
   );
@@ -403,8 +595,8 @@ function Detalhe({
 
 function App() {
   const [pagina, setPagina] = useState<Pagina>("inicio");
-  const [todos, setTodos] = useState<Pokemon[]>([]);
-  const [extras, setExtras] = useState<Pokemon[]>([]);
+  const [catalogo, setCatalogo] = useState<Resumo[]>([]);
+  const [detalhes, setDetalhes] = useState<Pokemon[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erroLista, setErroLista] = useState("");
   const [tentativa, setTentativa] = useState(0);
@@ -426,17 +618,16 @@ function App() {
 
   const [pesquisa, setPesquisa] = useState("");
   const [tipo, setTipo] = useState("");
+  const [limite, setLimite] = useState(POR_PAGINA);
   const [aberto, setAberto] = useState<Pokemon | null>(null);
-  const [buscando, setBuscando] = useState(false);
-  const [erroBusca, setErroBusca] = useState("");
-
-  const tentados = useRef(new Set<number>());
+  const [mostrarCreditos, setMostrarCreditos] = useState(false);
 
   useEffect(() => salvarLocal(CHAVE_FAVORITOS, favoritos), [favoritos]);
   useEffect(() => salvarLocal(CHAVE_NOME, nomeTreinador), [nomeTreinador]);
   useEffect(() => salvarLocal(CHAVE_TEMA, tema), [tema]);
 
-  // Carrega os 151 Pokémons da primeira geração.
+  // Carrega o catálogo completo: 1 lista de nomes + 1 consulta por tipo (18),
+  // em vez de abrir os mais de mil Pokémons um a um.
   useEffect(() => {
     let cancelado = false;
 
@@ -444,18 +635,45 @@ function App() {
       try {
         const resp = await fetch(`${API}?limit=${TOTAL}`);
         if (!resp.ok) throw new Error("falha na lista");
-        const dados: { results: { url: string }[] } = await resp.json();
+        const dados: { results: { name: string; url: string }[] } =
+          await resp.json();
 
-        const lista: Pokemon[] = await Promise.all(
-          dados.results.map(async (item) => {
-            const r = await fetch(item.url);
-            if (!r.ok) throw new Error("falha no detalhe");
-            return (await r.json()) as Pokemon;
+        const porTipo = await Promise.all(
+          Object.keys(nomesTipos).map(async (nomeTipo) => {
+            const r = await fetch(`https://pokeapi.co/api/v2/type/${nomeTipo}`);
+            if (!r.ok) throw new Error("falha no tipo");
+            const d: {
+              pokemon: { slot: number; pokemon: { url: string } }[];
+            } = await r.json();
+            return { nomeTipo, itens: d.pokemon };
           })
         );
 
+        const tiposDe = new Map<number, { slot: number; tipo: string }[]>();
+        porTipo.forEach(({ nomeTipo, itens }) =>
+          itens.forEach(({ slot, pokemon }) => {
+            const id = idDaEspecie(pokemon.url);
+            tiposDe.set(id, [
+              ...(tiposDe.get(id) ?? []),
+              { slot, tipo: nomeTipo },
+            ]);
+          })
+        );
+
+        const lista: Resumo[] = dados.results.map((item) => {
+          const id = idDaEspecie(item.url);
+          const tipos = (tiposDe.get(id) ?? [])
+            .sort((x, y) => x.slot - y.slot)
+            .map((t) => t.tipo);
+          return {
+            id,
+            name: item.name,
+            types: tipos.length > 0 ? tipos : ["normal"],
+          };
+        });
+
         if (!cancelado) {
-          setTodos(lista);
+          setCatalogo(lista);
           setErroLista("");
         }
       } catch {
@@ -475,65 +693,60 @@ function App() {
     };
   }, [tentativa]);
 
-  const conhecidos = useMemo(() => {
-    const mapa = new Map<number, Pokemon>();
-    [...todos, ...extras].forEach((p) => mapa.set(p.id, p));
-    return mapa;
-  }, [todos, extras]);
-
-  // Favoritos fora da lista principal (encontrados pela busca) são recuperados à parte.
-  useEffect(() => {
-    if (carregando) return;
-    const faltando = favoritos.filter(
-      (id) => !conhecidos.has(id) && !tentados.current.has(id)
-    );
-    if (faltando.length === 0) return;
-
-    faltando.forEach((id) => tentados.current.add(id));
-    Promise.all(faltando.map(buscarPorId)).then((resultado) => {
-      const encontrados = resultado.filter((p): p is Pokemon => p !== null);
-      if (encontrados.length > 0) setExtras((a) => [...a, ...encontrados]);
-    });
-  }, [favoritos, conhecidos, carregando]);
+  const catalogoPorId = useMemo(
+    () => new Map(catalogo.map((p) => [p.id, p])),
+    [catalogo]
+  );
 
   const termo = pesquisa.trim().toLowerCase().replace(/^#/, "");
 
   const lista = useMemo(
     () =>
-      todos.filter((p) => {
-        if (tipo && !p.types.some((t) => t.type.name === tipo)) return false;
+      catalogo.filter((p) => {
+        if (tipo && !p.types.includes(tipo)) return false;
         if (!termo) return true;
         return /^\d+$/.test(termo)
           ? p.id === Number(termo)
           : p.name.includes(termo);
       }),
-    [todos, tipo, termo]
+    [catalogo, tipo, termo]
   );
 
   const favoritosLista = useMemo(
     () =>
       favoritos
-        .map((id) => conhecidos.get(id))
-        .filter((p): p is Pokemon => p !== undefined),
-    [favoritos, conhecidos]
+        .map((id) => catalogoPorId.get(id))
+        .filter((p): p is Resumo => p !== undefined),
+    [favoritos, catalogoPorId]
   );
 
   const sequencia = pagina === "favoritos" ? favoritosLista : lista;
   const podeNavegar =
-    sequencia.length > 1 && aberto !== null &&
+    sequencia.length > 1 &&
+    aberto !== null &&
     sequencia.some((p) => p.id === aberto.id);
 
-  const navegar = useCallback(
-    (direcao: number) => {
-      setAberto((atual) => {
-        if (!atual || sequencia.length < 2) return atual;
-        const i = sequencia.findIndex((p) => p.id === atual.id);
-        if (i < 0) return atual;
-        return sequencia[(i + direcao + sequencia.length) % sequencia.length];
-      });
-    },
-    [sequencia]
-  );
+  // Abre o card; os detalhes completos são buscados só quando necessário.
+  async function abrirPorId(id: number) {
+    const guardado = detalhes.find((p) => p.id === id);
+    if (guardado) {
+      setAberto(guardado);
+      return;
+    }
+    const encontrado = await buscarPorId(id);
+    if (!encontrado) return;
+    setDetalhes((a) =>
+      a.some((x) => x.id === encontrado.id) ? a : [...a, encontrado]
+    );
+    setAberto(encontrado);
+  }
+
+  function navegar(direcao: number) {
+    if (!aberto || sequencia.length < 2) return;
+    const i = sequencia.findIndex((p) => p.id === aberto.id);
+    if (i < 0) return;
+    abrirPorId(sequencia[(i + direcao + sequencia.length) % sequencia.length].id);
+  }
 
   const fecharDetalhe = useCallback(() => setAberto(null), []);
 
@@ -549,10 +762,19 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function mudarPesquisa(valor: string) {
+    setPesquisa(valor);
+    setLimite(POR_PAGINA);
+  }
+
+  function mudarTipo(valor: string) {
+    setTipo(valor);
+    setLimite(POR_PAGINA);
+  }
+
   function limparFiltros() {
-    setPesquisa("");
-    setTipo("");
-    setErroBusca("");
+    mudarPesquisa("");
+    mudarTipo("");
   }
 
   function tentarNovamente() {
@@ -561,40 +783,18 @@ function App() {
     setTentativa((t) => t + 1);
   }
 
-  async function enviarBusca(e: FormEvent) {
+  function enviarBusca(e: FormEvent) {
     e.preventDefault();
-    setErroBusca("");
-    if (!termo) return;
-
-    if (lista.length === 1) {
-      setAberto(lista[0]);
-      return;
-    }
-    if (lista.length > 1) return;
-
-    // Nada na primeira geração: tenta a PokéAPI inteira.
-    setBuscando(true);
-    try {
-      const resp = await fetch(`${API}/${encodeURIComponent(termo)}`);
-      if (!resp.ok) throw new Error("não encontrado");
-      const encontrado: Pokemon = await resp.json();
-      setExtras((a) =>
-        a.some((p) => p.id === encontrado.id) ? a : [...a, encontrado]
-      );
-      setAberto(encontrado);
-    } catch {
-      setErroBusca(
-        `Não encontramos "${pesquisa.trim()}". Confira o nome ou o número e tente de novo.`
-      );
-    } finally {
-      setBuscando(false);
-    }
+    if (lista.length === 1) abrirPorId(lista[0].id);
   }
 
   const nomeExibido = nomeTreinador.trim() || "treinador";
 
   return (
-    <div className="app" data-tema={tema}>
+    <div
+      className={pagina === "inicio" ? "app sem-nav" : "app"}
+      data-tema={tema}
+    >
       <header className="topo">
         <button
           className="logo"
@@ -605,6 +805,7 @@ function App() {
           <span>Pokédex</span>
         </button>
 
+        {pagina !== "inicio" && (
         <nav className="nav" aria-label="Principal">
           {ITENS_NAV.map((item) => (
             <button
@@ -621,6 +822,7 @@ function App() {
             </button>
           ))}
         </nav>
+        )}
 
         <div className="temas" role="group" aria-label="Cor do tema">
           {TEMAS.map((t) => (
@@ -640,6 +842,17 @@ function App() {
       <main className="conteudo">
         {pagina === "inicio" && (
           <section className="inicio">
+              <label className="campo-nome">
+                Seu nome de treinador
+                <input
+                  value={nomeTreinador}
+                  onChange={(e) => setNomeTreinador(e.target.value)}
+                  maxLength={20}
+                  placeholder="Como podemos te chamar?"
+                  autoComplete="nickname"
+                />
+              </label>
+
             <div className="bola-palco">
               <Pokebola grande />
               <span className="brilho-deco b1"><Icone nome="brilho" cheio /></span>
@@ -651,7 +864,7 @@ function App() {
               <h1>Oi, {nomeExibido}! Que Pokémon vamos conhecer hoje?</h1>
               <p className="lead">
                 Pesquise pelo nome, filtre por tipo e guarde seus favoritos.
-                São os 151 Pokémons da primeira geração, todos em um só lugar.
+                São mais de mil Pokémons, de todas as gerações, em um só lugar.
               </p>
 
               <div className="acoes">
@@ -661,24 +874,7 @@ function App() {
                 >
                   Explorar Pokémons
                 </button>
-                <button
-                  className="botao botao-suave"
-                  onClick={() => irPara("favoritos")}
-                >
-                  Meus favoritos ({favoritos.length})
-                </button>
               </div>
-
-              <label className="campo-nome">
-                Seu nome de treinador
-                <input
-                  value={nomeTreinador}
-                  onChange={(e) => setNomeTreinador(e.target.value)}
-                  maxLength={20}
-                  placeholder="Como podemos te chamar?"
-                  autoComplete="nickname"
-                />
-              </label>
             </div>
           </section>
         )}
@@ -690,7 +886,7 @@ function App() {
               <p>
                 {carregando
                   ? "Carregando a Pokédex…"
-                  : `Mostrando ${lista.length} de ${todos.length}`}
+                  : `${lista.length} ${lista.length === 1 ? "Pokémon" : "Pokémons"} no catálogo`}
               </p>
             </div>
 
@@ -699,23 +895,18 @@ function App() {
               <input
                 type="search"
                 value={pesquisa}
-                onChange={(e) => {
-                  setPesquisa(e.target.value);
-                  setErroBusca("");
-                }}
+                onChange={(e) => mudarPesquisa(e.target.value)}
                 placeholder="Nome ou número, ex.: pikachu ou 25"
                 aria-label="Pesquisar Pokémon"
               />
-              <button type="submit" disabled={buscando}>
-                {buscando ? "Buscando…" : "Buscar"}
-              </button>
+              <button type="submit">Buscar</button>
             </form>
 
             <div className="chips" role="group" aria-label="Filtrar por tipo">
               <button
                 className={tipo === "" ? "chip chip-todos ativo" : "chip chip-todos"}
                 aria-pressed={tipo === ""}
-                onClick={() => setTipo("")}
+                onClick={() => mudarTipo("")}
               >
                 Todos
               </button>
@@ -725,18 +916,12 @@ function App() {
                   className={tipo === t ? "chip ativo" : "chip"}
                   style={estiloTipo(t)}
                   aria-pressed={tipo === t}
-                  onClick={() => setTipo(tipo === t ? "" : t)}
+                  onClick={() => mudarTipo(tipo === t ? "" : t)}
                 >
                   {nomesTipos[t]}
                 </button>
               ))}
             </div>
-
-            {erroBusca && (
-              <p className="mensagem erro" role="alert">
-                {erroBusca}
-              </p>
-            )}
 
             {erroLista ? (
               <div className="vazio" role="alert">
@@ -764,17 +949,32 @@ function App() {
                 </button>
               </div>
             ) : (
-              <ul className="grade">
-                {lista.map((p) => (
-                  <Cartao
-                    key={p.id}
-                    p={p}
-                    favorito={favoritos.includes(p.id)}
-                    aoAbrir={setAberto}
-                    aoFavoritar={alternarFavorito}
-                  />
-                ))}
-              </ul>
+              <>
+                <ul className="grade">
+                  {lista.slice(0, limite).map((p) => (
+                    <Cartao
+                      key={p.id}
+                      p={p}
+                      favorito={favoritos.includes(p.id)}
+                      aoAbrir={abrirPorId}
+                      aoFavoritar={alternarFavorito}
+                    />
+                  ))}
+                </ul>
+                {lista.length > limite && (
+                  <div className="ver-mais">
+                    <button
+                      className="botao botao-primario"
+                      onClick={() => setLimite((l) => l + POR_PAGINA)}
+                    >
+                      Ver mais Pokémons
+                    </button>
+                    <p>
+                      Mostrando {limite} de {lista.length}
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
@@ -812,7 +1012,7 @@ function App() {
                     key={p.id}
                     p={p}
                     favorito
-                    aoAbrir={setAberto}
+                    aoAbrir={abrirPorId}
                     aoFavoritar={alternarFavorito}
                   />
                 ))}
@@ -833,8 +1033,8 @@ function App() {
               <div>
                 <h2>Seu guia no mundo Pokémon</h2>
                 <p>
-                  Esta Pokédex reúne os 151 Pokémons da primeira geração, com
-                  tipos, medidas e estatísticas. Os dados vêm da PokéAPI.
+                  Esta Pokédex reúne os Pokémons de todas as gerações, com
+                  tipos, medidas, estatísticas e evoluções. Os dados vêm da PokéAPI.
                 </p>
                 <p>
                   Para personalizar, escolha seu nome de treinador na página
@@ -852,7 +1052,21 @@ function App() {
         )}
       </main>
 
-      <footer className="rodape">Feito com carinho para treinadores</footer>
+      <footer className="rodape">
+        <span>© 2026 Pokédex. Todos os direitos reservados.</span>
+        <button
+          className="botao-info"
+          onClick={() => setMostrarCreditos(true)}
+          aria-label="Créditos e direitos autorais"
+          title="Créditos e direitos autorais"
+        >
+          <Icone nome="info" />
+        </button>
+      </footer>
+
+      {mostrarCreditos && (
+        <Creditos aoFechar={() => setMostrarCreditos(false)} />
+      )}
 
       {aberto && (
         <Detalhe
@@ -862,6 +1076,7 @@ function App() {
           aoFechar={fecharDetalhe}
           aoNavegar={navegar}
           aoFavoritar={alternarFavorito}
+          aoAbrirId={abrirPorId}
         />
       )}
     </div>
