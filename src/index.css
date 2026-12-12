@@ -1,25 +1,27 @@
-
-* {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   min-width: 320px;
-  min-height: 100vh;
-  font-family: 'Comfortaa', sans-serif;
-  background: #fffaf3;
+  background: #fff8f3;
+  font-family: "Nunito", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
+  color: inherit;
 }
 
 button {
@@ -28,4 +30,11 @@ button {
 
 img {
   display: block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
