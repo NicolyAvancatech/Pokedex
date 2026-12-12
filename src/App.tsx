@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import "./App.css";
+import "./PokemonTheme.css";
 
 type Pagina = "inicio" | "menu" | "pokemons" | "favoritos" | "sobre";
 
@@ -95,7 +96,6 @@ function App() {
       setMostrarDetalhes(true);
       setPagina("pokemons");
 
-      // Centraliza a Pokédex depois que o Pokémon é carregado.
       setTimeout(() => {
         document.querySelector(".pokedex-aparelho")?.scrollIntoView({
           behavior: "smooth",
@@ -406,7 +406,10 @@ function App() {
             )}
 
             {pokemon && (
-              <div className="pokedex-aparelho">
+              <div
+                className="pokedex-aparelho"
+                data-tipo={pokemon.types[0]?.type.name || "normal"}
+              >
                 <div className="aparelho-cabecalho">
                   <div className="aparelho-luzes">
                     <span />
@@ -426,14 +429,7 @@ function App() {
                       </span>
                     </div>
 
-                    <div
-                      className="pokemon-imagem-fundo"
-                      style={{
-                        background: `radial-gradient(circle, ${
-                          coresTipos[pokemon.types[0]?.type.name] || "#f2d9d9"
-                        }55, #fff8f7 72%)`,
-                      }}
-                    >
+                    <div className="pokemon-imagem-fundo">
                       <div className="circulo-imagem" />
                       <img src={imagemPokemon(pokemon)} alt={pokemon.name} />
                     </div>

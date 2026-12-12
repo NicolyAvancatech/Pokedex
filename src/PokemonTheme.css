@@ -1,0 +1,268 @@
+
+/* =========================================
+   TEMAS DINÂMICOS DOS 18 TIPOS POKÉMON
+========================================= */
+
+.pokedex-aparelho {
+  --tema-claro: #d9d0c3;
+  --tema-medio: #b8b1a8;
+  --tema-escuro: #82796f;
+  --tema-sombra: #665e56;
+  --tema-fundo: #f2eee8;
+  --tema-detalhe: #e6ded3;
+
+  transition:
+    background .35s ease,
+    border-color .35s ease,
+    box-shadow .35s ease;
+}
+
+/* NORMAL */
+.pokedex-aparelho[data-tipo="normal"] {
+  --tema-claro: #d9d0c3;
+  --tema-medio: #b8b1a8;
+  --tema-escuro: #82796f;
+  --tema-sombra: #665e56;
+  --tema-fundo: #f2eee8;
+  --tema-detalhe: #e6ded3;
+}
+
+/* FOGO */
+.pokedex-aparelho[data-tipo="fire"] {
+  --tema-claro: #ffad70;
+  --tema-medio: #ed704f;
+  --tema-escuro: #bd432f;
+  --tema-sombra: #923322;
+  --tema-fundo: #fff0e8;
+  --tema-detalhe: #ffd6c2;
+}
+
+/* ÁGUA */
+.pokedex-aparelho[data-tipo="water"] {
+  --tema-claro: #a8d9ff;
+  --tema-medio: #65aee8;
+  --tema-escuro: #347dbb;
+  --tema-sombra: #245b8d;
+  --tema-fundo: #eaf6ff;
+  --tema-detalhe: #cce8ff;
+}
+
+/* ELÉTRICO */
+.pokedex-aparelho[data-tipo="electric"] {
+  --tema-claro: #ffe78a;
+  --tema-medio: #e9c43f;
+  --tema-escuro: #b28b16;
+  --tema-sombra: #80620d;
+  --tema-fundo: #fff9df;
+  --tema-detalhe: #fff0ad;
+}
+
+/* PLANTA */
+.pokedex-aparelho[data-tipo="grass"] {
+  --tema-claro: #b8e3a0;
+  --tema-medio: #80bf70;
+  --tema-escuro: #4c9148;
+  --tema-sombra: #356b35;
+  --tema-fundo: #eff9e9;
+  --tema-detalhe: #d6edc9;
+}
+
+/* GELO */
+.pokedex-aparelho[data-tipo="ice"] {
+  --tema-claro: #c9f4f2;
+  --tema-medio: #87d5d5;
+  --tema-escuro: #4b9eaa;
+  --tema-sombra: #34747e;
+  --tema-fundo: #efffff;
+  --tema-detalhe: #d5f5f4;
+}
+
+/* LUTADOR */
+.pokedex-aparelho[data-tipo="fighting"] {
+  --tema-claro: #e99a91;
+  --tema-medio: #ce6258;
+  --tema-escuro: #9f3935;
+  --tema-sombra: #702725;
+  --tema-fundo: #fff0ed;
+  --tema-detalhe: #f6d1cc;
+}
+
+/* VENENO */
+.pokedex-aparelho[data-tipo="poison"] {
+  --tema-claro: #d6a0e5;
+  --tema-medio: #aa70c2;
+  --tema-escuro: #78428f;
+  --tema-sombra: #552e68;
+  --tema-fundo: #f8effb;
+  --tema-detalhe: #ead5f1;
+}
+
+/* TERRA */
+.pokedex-aparelho[data-tipo="ground"] {
+  --tema-claro: #e8c18c;
+  --tema-medio: #c69a5c;
+  --tema-escuro: #946b3e;
+  --tema-sombra: #6b4b2d;
+  --tema-fundo: #fbf3e8;
+  --tema-detalhe: #efdfc5;
+}
+
+/* VOADOR */
+.pokedex-aparelho[data-tipo="flying"] {
+  --tema-claro: #c3d2ff;
+  --tema-medio: #91a8e8;
+  --tema-escuro: #637bc0;
+  --tema-sombra: #45578e;
+  --tema-fundo: #f0f3ff;
+  --tema-detalhe: #dce4ff;
+}
+
+/* PSÍQUICO */
+.pokedex-aparelho[data-tipo="psychic"] {
+  --tema-claro: #f6b0cf;
+  --tema-medio: #dc7eae;
+  --tema-escuro: #b14d83;
+  --tema-sombra: #80365e;
+  --tema-fundo: #fff0f7;
+  --tema-detalhe: #f9d7e8;
+}
+
+/* INSETO */
+.pokedex-aparelho[data-tipo="bug"] {
+  --tema-claro: #d0df8b;
+  --tema-medio: #a6bd53;
+  --tema-escuro: #758b2e;
+  --tema-sombra: #52631f;
+  --tema-fundo: #f6f9e8;
+  --tema-detalhe: #e5edc2;
+}
+
+/* PEDRA */
+.pokedex-aparelho[data-tipo="rock"] {
+  --tema-claro: #d6c69c;
+  --tema-medio: #ad9b70;
+  --tema-escuro: #80704b;
+  --tema-sombra: #5e5138;
+  --tema-fundo: #f7f2e8;
+  --tema-detalhe: #e9dfc6;
+}
+
+/* FANTASMA */
+.pokedex-aparelho[data-tipo="ghost"] {
+  --tema-claro: #b9afe9;
+  --tema-medio: #8e80c6;
+  --tema-escuro: #62539b;
+  --tema-sombra: #44396f;
+  --tema-fundo: #f2efff;
+  --tema-detalhe: #ded8f7;
+}
+
+/* DRAGÃO */
+.pokedex-aparelho[data-tipo="dragon"] {
+  --tema-claro: #b4a5f0;
+  --tema-medio: #8270d0;
+  --tema-escuro: #55439e;
+  --tema-sombra: #392d70;
+  --tema-fundo: #f1efff;
+  --tema-detalhe: #dcd6fa;
+}
+
+/* SOMBRIO */
+.pokedex-aparelho[data-tipo="dark"] {
+  --tema-claro: #aaa5b4;
+  --tema-medio: #777180;
+  --tema-escuro: #504b5c;
+  --tema-sombra: #373340;
+  --tema-fundo: #f0eff2;
+  --tema-detalhe: #dcd9e1;
+}
+
+/* AÇO */
+.pokedex-aparelho[data-tipo="steel"] {
+  --tema-claro: #d4e0e7;
+  --tema-medio: #a6b8c4;
+  --tema-escuro: #718997;
+  --tema-sombra: #4f6570;
+  --tema-fundo: #f1f6f8;
+  --tema-detalhe: #dce7ec;
+}
+
+/* FADA */
+.pokedex-aparelho[data-tipo="fairy"] {
+  --tema-claro: #ffc5df;
+  --tema-medio: #e99abd;
+  --tema-escuro: #c46b98;
+  --tema-sombra: #914b70;
+  --tema-fundo: #fff1f7;
+  --tema-detalhe: #ffdeec;
+}
+
+/* =========================================
+   APLICAÇÃO DAS CORES NA POKÉDEX
+========================================= */
+
+.pokedex-aparelho[data-tipo] {
+  background: linear-gradient(
+    145deg,
+    var(--tema-claro),
+    var(--tema-medio) 60%,
+    var(--tema-escuro)
+  );
+
+  border-color: var(--tema-escuro);
+
+  box-shadow:
+    0 9px 0 var(--tema-sombra),
+    0 16px 28px var(--sombra),
+    inset 0 3px 6px rgba(255,255,255,.45);
+}
+
+.pokedex-aparelho[data-tipo] .aparelho-corpo {
+  border-color: var(--tema-escuro);
+}
+
+.pokedex-aparelho[data-tipo] .pokemon-visual,
+.pokedex-aparelho[data-tipo] .pokemon-informacoes {
+  border-color: var(--tema-medio);
+}
+
+.pokedex-aparelho[data-tipo] .pokemon-imagem-fundo {
+  background: var(--tema-fundo) !important;
+  border-color: var(--tema-medio);
+}
+
+.pokedex-aparelho[data-tipo] .medidas div {
+  background: var(--tema-fundo);
+  border-color: var(--tema-medio);
+}
+
+.pokedex-aparelho[data-tipo] .botao-favorito {
+  background: var(--tema-detalhe);
+  color: var(--tema-escuro);
+  border-color: var(--tema-medio);
+}
+
+.pokedex-aparelho[data-tipo] .botao-shiny {
+  background: var(--tema-fundo);
+  color: var(--tema-escuro);
+  border-color: var(--tema-medio);
+}
+
+.pokedex-aparelho[data-tipo] .botao-detalhes span {
+  color: var(--tema-escuro);
+}
+
+.pokedex-aparelho[data-tipo] .stat-barra div {
+  background: linear-gradient(
+    90deg,
+    var(--tema-claro),
+    var(--tema-escuro)
+  );
+}
+
+.pokedex-aparelho[data-tipo] .navegacao-pokemon button {
+  background: var(--tema-claro);
+  color: #403638;
+  border-color: var(--tema-escuro);
+  box-shadow: 0 3px 0 var(--tema-sombra);
+}
