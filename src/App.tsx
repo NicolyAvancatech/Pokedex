@@ -94,6 +94,15 @@ function App() {
       setMostrarShiny(false);
       setMostrarDetalhes(true);
       setPagina("pokemons");
+
+      // Centraliza a Pokédex depois que o Pokémon é carregado.
+      setTimeout(() => {
+        document.querySelector(".pokedex-aparelho")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }, 150);
+
     } catch {
       setErro("Não encontramos esse Pokémon. Tente outro nome ou número.");
     } finally {
@@ -389,6 +398,7 @@ function App() {
             </div>
 
             {erro && <p className="mensagem-erro">{erro}</p>}
+
             {carregando && (
               <p className="mensagem-carregando">
                 Consultando a Pokédex...

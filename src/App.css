@@ -440,27 +440,35 @@ select:focus-visible {
   line-height: 1.7;
 }
 
+/* BOTÕES VERMELHOS */
+
 .opcao-menu {
   width: 100%;
   min-height: 75px;
   padding: 12px 17px;
   margin-bottom: 14px;
+
   display: flex;
   align-items: center;
-  gap: 15px;
-  text-align: left;
-  background: linear-gradient(145deg, #f3a0a5, #df7783);
-  border: 2px solid #a84654;
+  justify-content: center;
+
+  text-align: center;
+
+  background: #d94b5b;
+  border: 2px solid #a92f43;
   border-radius: 13px;
-  color: #493b3b;
+
+  color: #ffffff;
+
   box-shadow:
-    0 4px 0 #a84654,
-    inset 0 2px 4px rgba(255,255,255,.4);
+    0 4px 0 #a92f43,
+    inset 0 2px 4px rgba(255,255,255,.2);
+
   transition: .2s;
 }
 
 .opcao-menu:hover {
-  background: #f2a3a8;
+  background: #bd3549;
   transform: translateY(-3px);
   box-shadow: 0 7px 0 #873b49;
 }
@@ -470,42 +478,41 @@ select:focus-visible {
   box-shadow: 0 1px 0 #873b49;
 }
 
-.opcao-icone {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  font-size: 23px;
+/* ESCONDER ÍCONES E SETAS */
+
+.opcao-icone,
+.opcao-seta {
+  display: none !important;
 }
 
-.icone-vermelho { background: #fbe0df; color: #a84654; }
-.icone-rosa { background: #f9e2e9; color: #a64f6b; }
-.icone-azul { background: #e3eff0; color: #648f9b; }
+/* TEXTOS CENTRALIZADOS */
 
 .opcao-texto {
+  width: 100%;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 3px;
-  flex: 1;
+  text-align: center;
 }
 
 .opcao-texto strong {
-  color: #493234;
+  width: 100%;
+  color: #ffffff;
   font-family: 'Baloo 2', cursive;
   font-size: 20px;
+  text-align: center;
 }
 
 .opcao-texto small {
-  color: #70494d;
+  width: 100%;
+  color: #ffe4e7;
   font-size: 10px;
+  text-align: center;
 }
 
-.opcao-seta {
-  color: #873b49;
-  font-size: 25px;
-}
+/* BOTÃO VOLTAR */
 
 .botao-voltar {
   width: 100%;
@@ -713,7 +720,7 @@ select:focus-visible {
   font-size: 8px;
 }
 
-/* Visor principal */
+/* VISOR PRINCIPAL */
 
 .aparelho-corpo {
   display: grid;
@@ -1286,6 +1293,19 @@ select:focus-visible {
     font-size: 26px;
   }
 
+  .opcao-menu {
+    min-height: 75px;
+    padding: 12px;
+  }
+
+  .opcao-texto strong {
+    font-size: 18px;
+  }
+
+  .opcao-texto small {
+    font-size: 11px;
+  }
+
   .pagina-pokedex,
   .pagina-simples {
     padding: 30px 15px 45px;
@@ -1362,4 +1382,3 @@ select:focus-visible {
     font-size: 6px;
   }
 }
-
