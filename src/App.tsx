@@ -843,14 +843,6 @@ function App() {
         {pagina === "inicio" && (
           <section className="inicio">
               <label className="campo-nome">
-                Seu nome de treinador
-                <input
-                  value={nomeTreinador}
-                  onChange={(e) => setNomeTreinador(e.target.value)}
-                  maxLength={20}
-                  placeholder="Como podemos te chamar?"
-                  autoComplete="nickname"
-                />
               </label>
 
             <div className="bola-palco">
@@ -861,7 +853,7 @@ function App() {
             </div>
 
             <div className="inicio-texto">
-              <h1>Oi, {nomeExibido}! Que Pokémon vamos conhecer hoje?</h1>
+              <h1>Que Pokémon vamos conhecer hoje?</h1>
               <p className="lead">
                 Pesquise pelo nome, filtre por tipo e guarde seus favoritos.
                 São mais de mil Pokémons, de todas as gerações, em um só lugar.
@@ -872,7 +864,7 @@ function App() {
                   className="botao botao-primario"
                   onClick={() => irPara("pokemons")}
                 >
-                  Explorar Pokémons
+                  Descobrir Pokémons
                 </button>
               </div>
             </div>
@@ -1002,7 +994,7 @@ function App() {
                   className="botao botao-primario"
                   onClick={() => irPara("pokemons")}
                 >
-                  Explorar Pokémons
+                  Descobrir Pokémons
                 </button>
               </div>
             ) : (
@@ -1025,26 +1017,38 @@ function App() {
           <section>
             <div className="cabecalho-pagina">
               <h1>Sobre a Pokédex</h1>
-              <p>Um cantinho fofo para descobrir Pokémons.</p>
+              <p>Para descobrir Pokémons</p>
             </div>
 
             <div className="sobre">
-              <Pokebola grande />
-              <div>
+              <div className="sobre-conteudo">
                 <h2>Seu guia no mundo Pokémon</h2>
+
                 <p>
-                  Esta Pokédex reúne os Pokémons de todas as gerações, com
-                  tipos, medidas, estatísticas e evoluções. Os dados vêm da PokéAPI.
+                  Esta Pokédex reúne os Pokémons de todas as gerações,
+                  com informações sobre tipos, medidas, estatísticas
+                  e evoluções.
                 </p>
+
                 <p>
-                  Para personalizar, escolha seu nome de treinador na página
-                  inicial e troque a cor do tema pelas bolinhas no topo. Seus
-                  favoritos e suas escolhas ficam salvos neste navegador.
+                  Os dados são obtidos através da PokéAPI, permitindo
+                  explorar diferentes espécies e conhecer melhor
+                  cada Pokémon.
                 </p>
+
+                <p>
+                  Personalize as cores da interface, descubra novos
+                  Pokémons e salve seus favoritos para encontrá-los
+                  facilmente sempre que quiser.
+                </p>
+
                 <div className="tags">
-                  <span>PokéAPI</span>
                   <span>React</span>
                   <span>TypeScript</span>
+                  <span>Vite</span>
+                  <span>CSS</span>
+                  <span>Fetch API</span>
+                  <span>PokéAPI</span>
                 </div>
               </div>
             </div>
