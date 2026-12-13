@@ -1738,3 +1738,139 @@
   background: transparent;
   color: #ffffff;
 }
+
+/* ---------- transições ---------- */
+
+/* troca de página: o conteúdo novo entra suave */
+
+.conteudo > section {
+  animation: entrar-pagina 0.4s ease-out;
+}
+
+/* cartões: entram em sequência (só os primeiros, para a lista não demorar) */
+
+.app .cartao:not(.esqueleto) {
+  animation: entrar-cartao 0.4s ease-out backwards;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.grade > li:nth-child(1)  { animation-delay: 0.00s; }
+.grade > li:nth-child(2)  { animation-delay: 0.04s; }
+.grade > li:nth-child(3)  { animation-delay: 0.08s; }
+.grade > li:nth-child(4)  { animation-delay: 0.12s; }
+.grade > li:nth-child(5)  { animation-delay: 0.16s; }
+.grade > li:nth-child(6)  { animation-delay: 0.20s; }
+.grade > li:nth-child(7)  { animation-delay: 0.24s; }
+.grade > li:nth-child(8)  { animation-delay: 0.28s; }
+.grade > li:nth-child(9)  { animation-delay: 0.32s; }
+.grade > li:nth-child(10) { animation-delay: 0.36s; }
+.grade > li:nth-child(11) { animation-delay: 0.40s; }
+.grade > li:nth-child(12) { animation-delay: 0.44s; }
+
+.app .cartao img {
+  transition: transform 0.3s ease;
+}
+
+.app .cartao:hover img {
+  transform: scale(1.08) rotate(-2deg);
+}
+
+/* botões, chips, menu e campos: mudam de cor e de posição suavemente */
+
+.app .botao,
+.app .busca button,
+.app .botao-fav,
+.app .botao-redondo,
+.app .botao-shiny,
+.app .fechar {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+.app .chip,
+.app .chip-todos {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.app .nav-item {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.app .nav-item:hover {
+  transform: translateY(-1px);
+}
+
+.app .busca {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.app .cartao-coracao,
+.app .botao-info,
+.app .evo-item {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.app .logo {
+  transition: transform 0.2s ease;
+}
+
+.app .logo:hover {
+  transform: scale(1.04);
+}
+
+.app .tags span {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+}
+
+.app .tags span:hover {
+  background: #ffffff;
+  color: #171717;
+  text-shadow: none;
+  transform: translateY(-2px);
+}
+
+@keyframes entrar-pagina {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes entrar-cartao {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+/* brilho branco em volta da Pokébola grande */
+
+.inicio .bola-grande {
+  box-shadow:
+    inset -12px -14px 0 rgba(90, 68, 82, 0.07),
+    0 0 24px 6px rgba(255, 255, 255, 0.85),
+    0 0 70px 24px rgba(255, 255, 255, 0.45),
+    0 0 140px 50px rgba(255, 255, 255, 0.2);
+}
