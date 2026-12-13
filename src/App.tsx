@@ -1014,41 +1014,36 @@ function App() {
         )}
 
         {pagina === "sobre" && (
-          <section>
-            <div className="cabecalho-pagina">
+          <section className="sobre-pagina sobre-simples">
+            <div className="cabecalho-pagina sobre-cabecalho-simples">
               <h1>Sobre a Pokédex</h1>
-              <p>Para descobrir Pokémons</p>
             </div>
 
-            <div className="sobre">
-              <div className="sobre-conteudo">
+            <div className="sobre-conteudo-centralizado">
+              <p>
+                Esta Pokédex reúne os Pokémons de todas as gerações,
+                com informações sobre tipos, medidas, estatísticas
+                e evoluções.
+              </p>
 
-                <p>
-                  Esta Pokédex reúne os Pokémons de todas as gerações,
-                  com informações sobre tipos, medidas, estatísticas
-                  e evoluções.
-                </p>
+              <p>
+                Os dados são obtidos através da PokéAPI, permitindo
+                explorar diferentes espécies e conhecer melhor
+                cada Pokémon.
+              </p>
 
-                <p>
-                  Os dados são obtidos através da PokéAPI, permitindo
-                  explorar diferentes espécies e conhecer melhor
-                  cada Pokémon.
-                </p>
+              <p>
+                Descubra novos Pokémons e salve seus favoritos para encontrá-los
+                facilmente sempre que quiser.
+              </p>
 
-                <p>
-                  Personalize as cores da interface, descubra novos
-                  Pokémons e salve seus favoritos para encontrá-los
-                  facilmente sempre que quiser.
-                </p>
-
-                <div className="tags">
-                  <span>React</span>
-                  <span>TypeScript</span>
-                  <span>Vite</span>
-                  <span>CSS</span>
-                  <span>Fetch API</span>
-                  <span>PokéAPI</span>
-                </div>
+              <div className="tags sobre-tags-centralizadas">
+                <span>React</span>
+                <span>TypeScript</span>
+                <span>Vite</span>
+                <span>CSS</span>
+                <span>Fetch API</span>
+                <span>PokéAPI</span>
               </div>
             </div>
           </section>
