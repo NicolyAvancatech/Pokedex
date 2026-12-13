@@ -1211,3 +1211,96 @@
   }
 }
 
+/* Cabeçalho */
+
+.topo {
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 2px solid #dedede;
+}
+
+/* Logo Pokédex: metade preta e metade vermelha */
+
+.logo span {
+  display: inline-block !important;
+  background: linear-gradient(
+    to right,
+    #171717 0%,
+    #171717 50%,
+    #e33535 50%,
+    #e33535 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Pokébola */
+
+.bola {
+  border-color: #171717;
+  background: linear-gradient(
+    to bottom,
+    #e33535 0 47%,
+    #171717 47% 53%,
+    #ffffff 53% 100%
+  );
+}
+
+.bola-botao {
+  border-color: #171717;
+  background: #ffffff;
+}
+
+/* Menu */
+
+.nav-item {
+  color: #444444;
+}
+
+.nav-item:hover {
+  background: #ffe5e5;
+  color: #c8102e;
+}
+
+.nav-item.ativo {
+  background: #e33535;
+  color: #ffffff;
+}
+
+.selo {
+  color: #c8102e;
+}
+
+/* Botões */
+
+.botao {
+  border-color: #c8102e;
+}
+
+.botao:hover {
+  background: #c8102e;
+  color: #ffffff;
+}
+
+/* Cartões */
+
+.card,
+.cartao {
+  background: #ffffff;
+  border-color: #dedede;
+}
+
+/* Navegação mobile */
+
+@media (max-width: 720px) {
+  .nav {
+    background: #ffffff;
+    border-color: #dedede;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .nav-item.ativo {
+    background: #e33535;
+    color: #ffffff;
+  }
+}
