@@ -1211,6 +1211,8 @@
   }
 }
 
+
+
 /* Cabeçalho */
 
 .topo {
@@ -1303,4 +1305,436 @@
     background: #e33535;
     color: #ffffff;
   }
+}
+
+/* ---------- fundo do site todo: metade vermelho, metade preto ---------- */
+
+.app {
+  background: linear-gradient(
+    to right,
+    #e33535 0%,
+    #e33535 35%,
+    #171717 65%,
+    #171717 100%
+  );
+}
+
+.app :focus-visible {
+  outline-color: #ffd23f;
+}
+
+/* textos que ficam direto sobre o fundo */
+
+.inicio h1,
+.cabecalho-pagina h1,
+.cabecalho-pagina p,
+.ver-mais,
+.rodape {
+  color: #ffffff;
+}
+
+.lead {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* detalhes que precisam de contraste sobre o fundo */
+
+.bola-grande {
+  border-color: #ffffff;
+}
+
+/* sem estrelinhas; brilho branco em volta da Pokébola */
+
+.brilho-deco {
+  display: none;
+}
+
+.inicio .bola-grande {
+  box-shadow:
+    inset -12px -14px 0 rgba(90, 68, 82, 0.07),
+    0 0 24px 6px rgba(255, 255, 255, 0.85),
+    0 0 70px 24px rgba(255, 255, 255, 0.45),
+    0 0 140px 50px rgba(255, 255, 255, 0.2);
+}
+
+.inicio .botao-primario,
+.ver-mais .botao-primario {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #c8102e;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+
+.inicio .botao-primario:hover,
+.ver-mais .botao-primario:hover {
+  background: #171717;
+  color: #ffffff;
+}
+
+.vazio {
+  background: #ffffff;
+  border-color: #dedede;
+}
+
+.botao-info {
+  border-color: #ffffff;
+}
+
+/* ---------- cabeçalho preto, sem botões de cor do tema ---------- */
+
+.topo {
+  background: #171717;
+  border-bottom: 2px solid #333333;
+}
+
+.temas {
+  display: none;
+}
+
+/* logo: a metade que era preta fica branca para aparecer no fundo preto */
+
+.logo span {
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    #ffffff 50%,
+    #e33535 50%,
+    #e33535 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.topo .bola {
+  border-color: #ffffff;
+}
+
+/* menu no computador (no celular o menu continua na barra branca de baixo) */
+
+@media (min-width: 721px) {
+  .nav-item {
+    color: #f1f1f1;
+  }
+
+  .nav-item:hover {
+    background: #ffe5e5;
+    color: #c8102e;
+  }
+
+  .nav-item.ativo {
+    background: #e33535;
+    color: #ffffff;
+  }
+}
+
+/* ---------- página inicial: metade vermelho, metade branco ---------- */
+
+.app.sem-nav {
+  background: linear-gradient(
+    to right,
+    #e33535 0%,
+    #e33535 35%,
+    #ffffff 65%,
+    #ffffff 100%
+  );
+}
+
+.app.sem-nav :focus-visible {
+  outline-color: #171717;
+}
+
+/* textos escuros, para aparecerem na parte clara do fundo */
+
+.app.sem-nav .inicio h1,
+.app.sem-nav .lead,
+.app.sem-nav .rodape {
+  color: #171717;
+}
+
+.app.sem-nav .bola-grande {
+  border-color: #171717;
+}
+
+.app.sem-nav .inicio .botao-primario {
+  border-color: #171717;
+  background: #171717;
+  color: #ffffff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+.app.sem-nav .inicio .botao-primario:hover {
+  background: #e33535;
+  border-color: #171717;
+  color: #ffffff;
+}
+
+.app.sem-nav .botao-info {
+  border-color: #171717;
+}
+
+/* ---------- todas as páginas: metade vermelho, metade branco ---------- */
+
+.app {
+  background: linear-gradient(
+    to right,
+    #e33535 0%,
+    #e33535 35%,
+    #ffffff 65%,
+    #ffffff 100%
+  );
+}
+
+.app :focus-visible {
+  outline-color: #171717;
+}
+
+.app .inicio h1,
+.app .lead,
+.app .cabecalho-pagina h1,
+.app .cabecalho-pagina p,
+.app .ver-mais,
+.app .rodape {
+  color: #171717;
+}
+
+.app .bola-grande {
+  border-color: #171717;
+}
+
+.app .inicio .botao-primario,
+.app .ver-mais .botao-primario {
+  border-color: #171717;
+  background: #171717;
+  color: #ffffff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+.app .inicio .botao-primario:hover,
+.app .ver-mais .botao-primario:hover {
+  background: #e33535;
+  border-color: #171717;
+  color: #ffffff;
+}
+
+.app .botao-info {
+  border-color: #171717;
+}
+
+.app .busca {
+  border-color: #dedede;
+}
+
+/* ---------- cartões dos Pokémons: contorno preto para destacar do fundo ---------- */
+
+.app .cartao {
+  border: 3px solid #171717;
+  box-shadow: 0 5px 0 #171717;
+}
+
+.app .cartao:hover {
+  box-shadow: 0 9px 0 #171717;
+}
+
+.app .esqueleto,
+.app .esqueleto:hover {
+  box-shadow: 0 5px 0 #171717;
+}
+
+.app .cartao-coracao {
+  border-color: #171717;
+}
+
+/* ---------- cartões dos Pokémons: preto inteiro ---------- */
+
+.app .cartao:not(.esqueleto) {
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--t-cor, #888888) 40%, #171717) 0,
+      #171717 65%
+    );
+  border-color: #171717;
+}
+
+.app .cartao-abrir {
+  color: #ffffff;
+}
+
+.app .cartao-num {
+  color: #d9d9d9;
+}
+
+.app .cartao img {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+}
+
+.app .cartao-coracao {
+  border-color: #ffffff;
+}
+
+/* ---------- todas as páginas: metade vermelho, metade preto (versão final) ---------- */
+
+.app,
+.app.sem-nav {
+  background: linear-gradient(
+    to right,
+    #e33535 0%,
+    #e33535 35%,
+    #171717 65%,
+    #171717 100%
+  );
+}
+
+.app :focus-visible,
+.app.sem-nav :focus-visible {
+  outline-color: #ffd23f;
+}
+
+.app .inicio h1,
+.app .cabecalho-pagina h1,
+.app .cabecalho-pagina p,
+.app .ver-mais,
+.app .rodape,
+.app.sem-nav .inicio h1,
+.app.sem-nav .rodape {
+  color: #ffffff;
+}
+
+.app .lead,
+.app.sem-nav .lead {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.app .bola-grande,
+.app.sem-nav .bola-grande {
+  border-color: #ffffff;
+}
+
+.app .inicio .botao-primario,
+.app .ver-mais .botao-primario,
+.app.sem-nav .inicio .botao-primario {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #c8102e;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+}
+
+.app .inicio .botao-primario:hover,
+.app .ver-mais .botao-primario:hover,
+.app.sem-nav .inicio .botao-primario:hover {
+  background: #171717;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.app .botao-info,
+.app.sem-nav .botao-info {
+  border-color: #ffffff;
+}
+
+/* cartões pretos: contorno branco para destacar também na metade preta */
+
+.app .cartao:not(.esqueleto) {
+  border: 2px solid #ffffff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.app .cartao:not(.esqueleto):hover {
+  box-shadow: 0 9px 0 rgba(0, 0, 0, 0.45);
+}
+
+.app .esqueleto,
+.app .esqueleto:hover {
+  box-shadow: none;
+}
+
+.app .cartao-coracao {
+  border-color: #ffffff;
+}
+
+/* ---------- fundo só vermelho ---------- */
+
+.app,
+.app.sem-nav {
+  background: #e33535;
+}
+
+/* cartões pretos com contorno preto: aparecem bem no vermelho */
+
+.app .cartao:not(.esqueleto) {
+  border-color: #171717;
+  box-shadow: 0 5px 0 #171717;
+}
+
+.app .cartao:not(.esqueleto):hover {
+  box-shadow: 0 9px 0 #171717;
+}
+
+/* brilho preto em volta da Pokébola grande */
+
+.inicio .bola-grande {
+  box-shadow:
+    inset -12px -14px 0 rgba(90, 68, 82, 0.07),
+    0 0 24px 6px rgba(0, 0, 0, 0.85),
+    0 0 70px 24px rgba(0, 0, 0, 0.5),
+    0 0 140px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* brilho preto em volta do título e da frase da página inicial */
+
+.app .inicio h1,
+.app .inicio .lead {
+  text-shadow:
+    0 0 6px rgba(0, 0, 0, 0.9),
+    0 0 14px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(0, 0, 0, 0.5);
+}
+
+/* botão "Descobrir Pokémons": preto; branco ao passar o mouse e ao clicar */
+
+.app .inicio .botao-primario,
+.app.sem-nav .inicio .botao-primario {
+  border-color: #ffffff;
+  background: #171717;
+  color: #ffffff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.app .inicio .botao-primario:hover,
+.app .inicio .botao-primario:active,
+.app.sem-nav .inicio .botao-primario:hover,
+.app.sem-nav .inicio .botao-primario:active {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #171717;
+}
+
+/* sobreposição preta (brilho) nos textos das páginas Pokémons, Favoritos e Sobre */
+
+.app .cabecalho-pagina h1,
+.app .cabecalho-pagina p,
+.app .sobre p,
+.app .tags span {
+  text-shadow:
+    0 0 6px rgba(0, 0, 0, 0.9),
+    0 0 14px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Sobre: o texto fica direto sobre o vermelho, sem a caixa branca */
+
+.app .sobre {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app .sobre p {
+  color: #ffffff;
+}
+
+.app .tags span {
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
 }

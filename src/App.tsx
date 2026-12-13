@@ -980,7 +980,7 @@ function App() {
                   ? "Os Pokémons que você favoritar aparecem aqui."
                   : `${favoritos.length} ${
                       favoritos.length === 1 ? "Pokémon salvo" : "Pokémons salvos"
-                    } neste navegador.`}
+                    } `}
               </p>
             </div>
 
@@ -1022,7 +1022,6 @@ function App() {
 
             <div className="sobre">
               <div className="sobre-conteudo">
-                <h2>Seu guia no mundo Pokémon</h2>
 
                 <p>
                   Esta Pokédex reúne os Pokémons de todas as gerações,
