@@ -1206,7 +1206,7 @@
     height: 24px;
   }
 
-  .logo span {
+  .logo > span {
     display: none;
   }
 }
@@ -1222,7 +1222,7 @@
 
 /* Logo Pokédex: metade preta e metade vermelha */
 
-.logo span {
+.logo > span {
   display: inline-block !important;
   background: linear-gradient(
     to right,
@@ -1393,7 +1393,7 @@
 
 /* logo: a metade que era preta fica branca para aparecer no fundo preto */
 
-.logo span {
+.logo > span {
   background: linear-gradient(
     to right,
     #ffffff 0%,
