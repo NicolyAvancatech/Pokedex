@@ -5,8 +5,8 @@
   --linha: #f1dde2;
   --raio-g: 28px;
   --sombra: 0 10px 30px rgba(120, 70, 90, 0.1);
-  --fonte-titulo: "Fredoka", "Nunito", system-ui, sans-serif;
-  --fonte-texto: "Nunito", system-ui, sans-serif;
+  --fonte-titulo: "Outfit", system-ui, sans-serif;
+  --fonte-texto: "Outfit", system-ui, sans-serif;
 }
 
 /* ---------- temas escolhidos pela pessoa ---------- */
@@ -1205,4 +1205,95 @@
   .sobre-simples { padding: 24px 12px; }
   .sobre-conteudo-centralizado { padding: 23px 18px; border-radius: 18px; }
   .sobre-conteudo-centralizado p { font-size: 14px; }
+}
+
+
+/* ---------- janela de informações do rodapé: identidade Pokédex ---------- */
+.fundo-modal {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.creditos {
+  --t-cor: #e33535;
+  width: min(100%, 560px);
+  padding: 38px 34px 32px;
+  border: 2px solid #e33535;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #202020 0%, #111111 72%);
+  color: #ffffff;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.65), 0 0 0 5px rgba(227, 53, 53, 0.10);
+}
+
+.creditos::before {
+  content: "";
+  display: block;
+  width: 58px;
+  height: 5px;
+  margin: 0 0 18px;
+  border-radius: 10px;
+  background: #e33535;
+}
+
+.creditos h2 {
+  margin: 0 42px 24px 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid rgba(227, 53, 53, 0.45);
+  color: #ffffff;
+  font-size: 27px;
+}
+
+.creditos h3 {
+  margin: 20px 0 6px;
+  color: #ff5555;
+  font-size: 17px;
+}
+
+.creditos p {
+  color: #dedede;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.creditos .fechar {
+  top: 18px;
+  right: 18px;
+  border: 1px solid #e33535;
+  background: #e33535;
+  color: #ffffff;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.creditos .fechar:hover {
+  transform: rotate(90deg);
+  background: #b91f1f;
+}
+
+@media (max-width: 560px) {
+  .creditos {
+    padding: 32px 22px 26px;
+    border-radius: 18px;
+  }
+
+  .creditos h2 {
+    font-size: 23px;
+  }
+}
+
+
+/* Título da página inicial: letras brancas com contorno preto */
+.app .inicio-texto h1,
+.app .inicio h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-stroke: 4.5px #000000;
+  paint-order: stroke fill;
+  text-shadow: none !important;
+}
+
+@media (max-width: 600px) {
+  .app .inicio-texto h1,
+  .app .inicio h1 {
+    -webkit-text-stroke: 3.8px #000000;
+  }
 }

@@ -583,8 +583,8 @@ function Creditos({ aoFechar }: { aoFechar: () => void }) {
 
         <h3>Fontes</h3>
         <p>
-          Fredoka e Nunito, distribuídas pelo Google Fonts sob a licença SIL
-          Open Font License.
+          Outfit, distribuída pelo Google Fonts sob a licença SIL Open Font
+          License.
         </p>
       </article>
     </div>
