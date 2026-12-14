@@ -1,1 +1,2 @@
-
+No meu projeto, utilizei a PokéAPI para buscar as informações dos Pokémon e mostrar tudo na minha Pokédex.
+Através da Fetch API, a aplicação faz uma requisição para a PokéAPI quando o usuário pesquisa um Pokémon pelo nome ou número. A API retorna os dados em formato JSON, e o React utiliza essas informações para mostrar o nome, a imagem, o número, os tipos, a altura, o peso e as estatísticas de cada Pokémon.
