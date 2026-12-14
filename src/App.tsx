@@ -41,7 +41,6 @@ const ARTE_OFICIAL =
 const TOTAL = 1025; // Pokédex nacional (1ª a 9ª geração)
 const POR_PAGINA = 72;
 const CHAVE_FAVORITOS = "pokemon-favoritos";
-const CHAVE_NOME = "pokedex-nome";
 const CHAVE_TEMA = "pokedex-tema";
 
 const TEMAS: { id: Tema; nome: string; cor: string }[] = [
@@ -607,10 +606,6 @@ function App() {
       ? salvos.filter((n): n is number => typeof n === "number")
       : [];
   });
-  const [nomeTreinador, setNomeTreinador] = useState<string>(() => {
-    const salvo = lerLocal<unknown>(CHAVE_NOME, "");
-    return typeof salvo === "string" ? salvo : "";
-  });
   const [tema, setTema] = useState<Tema>(() => {
     const salvo = lerLocal<unknown>(CHAVE_TEMA, "morango");
     return TEMAS.find((t) => t.id === salvo)?.id ?? "morango";
@@ -623,7 +618,7 @@ function App() {
   const [mostrarCreditos, setMostrarCreditos] = useState(false);
 
   useEffect(() => salvarLocal(CHAVE_FAVORITOS, favoritos), [favoritos]);
-  useEffect(() => salvarLocal(CHAVE_NOME, nomeTreinador), [nomeTreinador]);
+
   useEffect(() => salvarLocal(CHAVE_TEMA, tema), [tema]);
 
   // Carrega o catálogo completo: 1 lista de nomes + 1 consulta por tipo (18),
@@ -788,7 +783,6 @@ function App() {
     if (lista.length === 1) abrirPorId(lista[0].id);
   }
 
-  const nomeExibido = nomeTreinador.trim() || "treinador";
 
   return (
     <div
